@@ -60,7 +60,7 @@ Não transportar dados de teste para produção sem classificação e aprovaçã
 ## 6. Banco, migrations e Storage
 
 - O histórico do Supabase foi reconciliado com os arquivos timestamped em `supabase/migrations/`.
-- As 22 migrations existentes no banco estão representadas no repositório; a versão mais recente registrada é `20261128221819`.
+- As 22 migrations existentes no banco estão representadas no repositório; a versão mais recente registrada é `20261128222433`.
 - Bucket `missionary-report-attachments` é privado, com limite de 10 MB e MIME allowlist para JPEG, PNG, WEBP e PDF.
 - Limite de cinco anexos é aplicado também no banco.
 - Anexos aprovados têm retenção de 24 meses após aprovação. Não existe exclusão automática.
