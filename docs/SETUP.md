@@ -76,7 +76,7 @@ Não executar `supabase db push` até revisar o diff e confirmar que o ambiente 
 - Definir e testar backup, restauração e resposta a incidentes.
 - Configurar SMTP e confirmar configurações de Auth.
 - Configurar variáveis, Turnstile, URLs e domínio de produção.
-- Concluir lint, typecheck, build e testes automatizados no CI.
+- CI de lint, typecheck e build já está configurado e passou no workflow da PR. Versionar `package-lock.json` ainda é necessário para instalação reproduzível.
 - Revisar localização/região de processamento da Vercel e fluxo de transferência internacional de dados.
 - Fazer validação ponta a ponta em Preview com perfis admin e missionário.
 - Obter aprovação final do responsável antes de abrir cadastro ou inserir dados reais.
