@@ -21,13 +21,13 @@ Plataforma independente de escuta, acompanhamento, conexão e apoio a missionár
 ## Estado técnico em 28/11/2026
 
 - Ambiente Supabase de homologação em São Paulo (`sa-east-1`).
-- Histórico de migrations reconciliado com 22 versões aplicadas no banco.
+- Histórico de migrations reconciliado com 23 versões aplicadas no banco.
 - RLS habilitado nas tabelas do schema público auditadas.
 - Cadastro por solicitação e aprovação administrativa, com Edge Functions protegidas.
 - Áreas de administração e missionário, edição de perfil e relatórios trimestrais implementados.
 - Relatórios privados, com revisão administrativa, complementação e aprovação.
 - Anexos privados em Storage, limite de cinco arquivos por relatório, 10 MB por arquivo e retenção de 24 meses após aprovação, sem descarte automático.
-- Regra de banco e interface impede iniciar/editar relatórios antes do início do trimestre; envio atrasado continua permitido.
+- Regra de banco e interface impede iniciar/editar relatórios antes do início do trimestre; envio atrasado continua permitido. Metadados de revisão e retenção são protegidos contra alteração pelo missionário.
 - Preview Vercel ativo para homologação; produção ainda não liberada.
 - Aviso de Privacidade ainda preliminar. Não cadastrar missionários reais nem abrir participação pública até revisão jurídica/operacional e conclusão dos critérios de liberação.
 
