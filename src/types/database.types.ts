@@ -205,6 +205,8 @@ export type Database = {
       }
       missionary_updates: {
         Row: {
+          approved_at: string | null
+          attachments_retention_expires_at: string | null
           activities: string | null
           challenges: string | null
           community_relationship: string | null
@@ -228,6 +230,8 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          approved_at?: string | null
+          attachments_retention_expires_at?: string | null
           activities?: string | null
           challenges?: string | null
           community_relationship?: string | null
