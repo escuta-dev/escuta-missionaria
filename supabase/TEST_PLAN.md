@@ -42,7 +42,7 @@ Ambiente Supabase `tadxnadthekahoftsdei`, região São Paulo (`sa-east-1`). Este
 - Aviso de Privacidade permanece preliminar.
 - Retenção e descarte de relatórios textuais e dados cadastrais ainda precisam de política aprovada.
 - SMTP próprio, backup/restauração e resposta a incidentes precisam de validação.
-- CI está sendo ampliado para lint, TypeScript e build; lockfile ainda precisa ser gerado/versionado para instalação reproduzível.
+- CI executou com sucesso ESLint, TypeScript (`npx tsc --noEmit`) e build no workflow da PR. O `package-lock.json` ainda precisa ser gerado/versionado para instalação totalmente reproduzível.
 - Produção, domínio e variáveis Production ainda não foram liberados/configurados.
 - A proteção de senha vazada via HaveIBeenPwned permanece desativada no plano atual.
 
