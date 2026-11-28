@@ -12,8 +12,8 @@ Ambiente Supabase `tadxnadthekahoftsdei`, região São Paulo (`sa-east-1`). Este
 
 ### Banco e migrations
 
-- 22 versões de migration registradas no Supabase e representadas por arquivos timestamped em `supabase/migrations/`.
-- Última versão registrada: `20261128221819` (`enforce_current_quarter_reports`).
+- 23 versões de migration registradas no Supabase e representadas por arquivos timestamped em `supabase/migrations/`.
+- Última versão registrada: `20261128222433` (`protect_missionary_report_review_fields`), após `20261128221819` (`enforce_current_quarter_reports`).
 - RLS habilitado nas tabelas públicas auditadas.
 - Funções privilegiadas mantidas no schema `private`.
 - Bucket `missionary-report-attachments` privado, limite de 10 MB e allowlist JPEG/PNG/WEBP/PDF.
@@ -33,7 +33,7 @@ Ambiente Supabase `tadxnadthekahoftsdei`, região São Paulo (`sa-east-1`). Este
 - Upload e visualização de PDF real pelos dois perfis.
 - Remoção do PDF pelo painel: Storage e metadados removidos, sem órfãos.
 - Bloqueio de remoção direta dos metadados e de exclusão do relatório enquanto o objeto físico existe.
-- Bloqueio de criação e edição de relatório futuro; criação em período vigente permitida em teste transacional com rollback.
+- Bloqueio de criação e edição de relatório futuro; criação em período vigente permitida em teste transacional com rollback. Inserção de metadados administrativos e alteração de retenção pelo missionário também bloqueadas.
 - Envio atrasado continua permitido conforme regra aprovada.
 
 ### Pendências conhecidas
