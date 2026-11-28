@@ -29,6 +29,7 @@ Plataforma independente de escuta, acompanhamento, conexão e apoio a missionár
 - Anexos privados em Storage, limite de cinco arquivos por relatório, 10 MB por arquivo e retenção de 24 meses após aprovação, sem descarte automático.
 - Regra de banco e interface impede iniciar/editar relatórios antes do início do trimestre; envio atrasado continua permitido. Metadados de revisão e retenção são protegidos contra alteração pelo missionário.
 - Preview Vercel ativo para homologação; produção ainda não liberada.
+- CI da PR passou em ESLint, TypeScript e build; lockfile npm ainda pendente para instalações reproduzíveis.
 - Aviso de Privacidade ainda preliminar. Não cadastrar missionários reais nem abrir participação pública até revisão jurídica/operacional e conclusão dos critérios de liberação.
 
 ## Documentação
