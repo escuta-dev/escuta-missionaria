@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { getSupabase } from "@/lib/supabase";
 import { MissionaryReportAttachments } from "@/components/missionary-report-attachments";
 
@@ -59,7 +60,11 @@ export default function MissionaryReportsPage() {
   else {setPeriods((p.data??[]) as Period[]);setReports((u.data??[]) as Report[]);if(!selectedId&&p.data?.length)setSelectedId(p.data[0].id);}
   setLoading(false);
  }
+ // The loader synchronizes the page with the authenticated Supabase session.
+ // eslint-disable-next-line react-hooks/set-state-in-effect, react-hooks/exhaustive-deps
  useEffect(()=>{void load();},[]);
+ // Form state follows the selected report loaded from Supabase.
+ // eslint-disable-next-line react-hooks/set-state-in-effect
  useEffect(()=>{
   if(!selectedId)return;
   const r=reports.find(x=>x.reporting_period_id===selectedId);
@@ -83,7 +88,7 @@ export default function MissionaryReportsPage() {
   setNotice(submit?"Relatório enviado para análise.":"Rascunho salvo.");await load();setSaving(false);
  }
  async function logout(){await getSupabase().auth.signOut();router.replace("/login");}
- return <main className="admin-shell"><header className="admin-header"><a className="auth-brand" href="/">Escuta Missionária</a><button className="text-button" onClick={logout}>Sair</button></header>
+ return <main className="admin-shell"><header className="admin-header"><Link className="auth-brand" href="/">Escuta Missionária</Link><button className="text-button" onClick={logout}>Sair</button></header>
  <section className="admin-content"><div className="eyebrow" style={{color:"var(--gold)"}}>Área do missionário</div><h1>Relatórios trimestrais</h1>
  <p className="admin-lead">Compartilhe como foi o trimestre. Seus relatórios são privados e visíveis somente para você e para a administração.</p>
  {error&&<div role="alert" className="notice error">{error}</div>}{notice&&<div role="status" className="notice success">{notice}</div>}
