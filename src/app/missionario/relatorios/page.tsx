@@ -63,11 +63,10 @@ export default function MissionaryReportsPage() {
  // The loader synchronizes the page with the authenticated Supabase session.
  // eslint-disable-next-line react-hooks/set-state-in-effect, react-hooks/exhaustive-deps
  useEffect(()=>{void load();},[]);
- // Form state follows the selected report loaded from Supabase.
- // eslint-disable-next-line react-hooks/set-state-in-effect
  useEffect(()=>{
   if(!selectedId)return;
   const r=reports.find(x=>x.reporting_period_id===selectedId);
+   // eslint-disable-next-line react-hooks/set-state-in-effect
   setForm(r?{activities:r.activities??"",results:r.results??"",challenges:r.challenges??"",community_relationship:r.community_relationship??"",people_reached:r.people_reached==null?"":String(r.people_reached),testimony:r.testimony??"",support_situation:r.support_situation??"",urgent_needs:r.urgent_needs??"",support_needed:r.support_needed??"",next_steps:r.next_steps??"",prayer_requests:r.prayer_requests??""}:blank);
   setNotice("");
  },[selectedId,reports]);
