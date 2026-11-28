@@ -36,7 +36,7 @@ export function MissionaryReportAttachments({
   const [notice, setNotice] = useState("");
 
   const load = useCallback(async () => {
-    const sb = getSupabase() as any;
+    const sb = getSupabase();
     const { data, error: loadError } = await sb
       .from("missionary_update_attachments")
       .select("id,update_id,missionary_id,storage_path,original_name,mime_type,size_bytes,created_at")
@@ -49,6 +49,8 @@ export function MissionaryReportAttachments({
     setItems((data ?? []) as Attachment[]);
   }, [updateId]);
 
+  // Loading is an external async synchronization; state updates happen after the query resolves.
+  // eslint-disable-next-line react-hooks/set-state-in-effect
   useEffect(() => { void load(); }, [load]);
 
   async function upload(files: FileList | null) {
@@ -66,7 +68,7 @@ export function MissionaryReportAttachments({
       return;
     }
     setBusy(true);
-    const sb = getSupabase() as any;
+    const sb = getSupabase();
     const { data: auth } = await sb.auth.getUser();
     if (!auth.user) {
       setError("Sua sessão expirou. Entre novamente.");
@@ -110,7 +112,7 @@ export function MissionaryReportAttachments({
 
   async function download(item: Attachment) {
     setError("");
-    const sb = getSupabase() as any;
+    const sb = getSupabase();
     const { data, error: signError } = await sb.storage.from(BUCKET).createSignedUrl(item.storage_path, 60);
     if (signError || !data?.signedUrl) {
       setError("Não foi possível abrir este arquivo.");
@@ -123,7 +125,7 @@ export function MissionaryReportAttachments({
     if (!editable || isAdmin) return;
     setBusy(true);
     setError("");
-    const sb = getSupabase() as any;
+    const sb = getSupabase();
     const { error: storageError } = await sb.storage.from(BUCKET).remove([item.storage_path]);
     if (storageError) {
       setError("Não foi possível remover o arquivo.");
