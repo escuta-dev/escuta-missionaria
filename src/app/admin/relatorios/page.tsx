@@ -1,6 +1,7 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { getSupabase } from "@/lib/supabase";
 import { MissionaryReportAttachments } from "@/components/missionary-report-attachments";
 
@@ -42,6 +43,8 @@ export default function AdminReportsPage(){
   setPeriods((p.data??[]) as Period[]);setUpdates((u.data??[]) as Update[]);
   setLoading(false);
  },[router]);
+ // The loader synchronizes the page with the authenticated Supabase session.
+ // eslint-disable-next-line react-hooks/set-state-in-effect
  useEffect(()=>{void load();},[load]);
  async function review(item:Update, next:Update["status"]){
   const sb=getSupabase(),{data:auth}=await sb.auth.getUser();if(!auth.user)return;
@@ -55,9 +58,9 @@ export default function AdminReportsPage(){
   await load();
  }
  async function logout(){await getSupabase().auth.signOut();router.replace("/login");}
- return <main className="admin-shell"><header className="admin-header"><a className="auth-brand" href="/">Escuta Missionária</a><button className="text-button" onClick={logout}>Sair</button></header>
+ return <main className="admin-shell"><header className="admin-header"><Link className="auth-brand" href="/">Escuta Missionária</Link><button className="text-button" onClick={logout}>Sair</button></header>
  <section className="admin-content"><div className="eyebrow" style={{color:"var(--gold)"}}>Administração</div><h1>Relatórios trimestrais</h1><p className="admin-lead">Acompanhe os períodos e analise os relatórios enviados. O conteúdo é privado e restrito à administração e ao missionário responsável.</p>
- <div className="request-actions"><a className="text-button" href="/admin">Voltar à administração</a></div>
+ <div className="request-actions"><Link className="text-button" href="/admin">Voltar à administração</Link></div>
  {error&&<div role="alert" className="notice error">{error}</div>}{notice&&<div role="status" className="notice success">{notice}</div>}
  {loading?<p>Carregando relatórios...</p>:periods.length===0?<div className="empty-state">Nenhum período disponível.</div>:
  <div className="request-list">{periods.map(p=>{const u=updates.find(x=>x.reporting_period_id===p.id);const late=!!p.due_date&&new Date(p.due_date+"T23:59:59")<new Date()&&(!u||u.status==="draft"||u.status==="revision_requested");return <article className="request-card" key={p.id}>
