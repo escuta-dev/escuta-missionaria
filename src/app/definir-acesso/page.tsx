@@ -17,6 +17,8 @@ export default function SetAccessPage() {
   const [message, setMessage] = useState("");
 
   useEffect(() => {
+    // Read the recovery mode from the browser URL before resolving the session.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setRecovery(new URLSearchParams(window.location.search).get("mode") === "recovery");
     let active = true;
     getSupabase().auth.getSession().then(({ data }) => {
