@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { getSupabase } from "@/lib/supabase";
 
 export default function MissionaryPage() {
@@ -58,7 +59,7 @@ export default function MissionaryPage() {
   return (
     <main className="admin-shell">
       <header className="admin-header">
-        <a className="auth-brand" href="/">Escuta Missionária</a>
+        <Link className="auth-brand" href="/">Escuta Missionária</Link>
         <button className="text-button" onClick={logout}>Sair</button>
       </header>
       <section className="admin-content">
