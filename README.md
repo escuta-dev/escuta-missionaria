@@ -36,6 +36,7 @@ Plataforma independente de escuta, acompanhamento, conexão e apoio a missionár
 - [Configuração do ambiente e primeiro administrador](docs/SETUP.md)
 - [Histórico de migrations](supabase/migrations/)
 - [Plano de testes e resultados](supabase/TEST_PLAN.md)
+- [Inventário de privacidade e decisões LGPD pendentes](docs/PRIVACY_REVIEW.md)
 
 ## Segurança
 
