@@ -255,6 +255,8 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          approved_at?: string | null
+          attachments_retention_expires_at?: string | null
           activities?: string | null
           challenges?: string | null
           community_relationship?: string | null
