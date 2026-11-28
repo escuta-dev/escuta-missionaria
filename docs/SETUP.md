@@ -60,7 +60,7 @@ Não transportar dados de teste para produção sem classificação e aprovaçã
 ## 6. Banco, migrations e Storage
 
 - O histórico do Supabase foi reconciliado com os arquivos timestamped em `supabase/migrations/`.
-- As 22 migrations existentes no banco estão representadas no repositório; a versão mais recente registrada é `20261128222433`.
+- As 23 versões de migration registradas no Supabase estão representadas por arquivos timestamped em `supabase/migrations/`; a versão mais recente registrada é `20261128222433`.
 - Bucket `missionary-report-attachments` é privado, com limite de 10 MB e MIME allowlist para JPEG, PNG, WEBP e PDF.
 - Limite de cinco anexos é aplicado também no banco.
 - Anexos aprovados têm retenção de 24 meses após aprovação. Não existe exclusão automática.
@@ -73,10 +73,10 @@ Não executar `supabase db push` até revisar o diff e confirmar que o ambiente 
 - Revisar e aprovar o Aviso de Privacidade, bases legais, canal do titular, prazos e procedimentos LGPD.
 - Definir retenção e descarte dos relatórios textuais, perfis e demais dados pessoais.
 - Concluir teste de isolamento entre dois missionários distintos com duas contas autorizadas de teste.
-- Definir e testar backup, restauração e resposta a incidentes.
-- Configurar SMTP e confirmar configurações de Auth.
+- Definir backup externo e testar restauração. O plano Free não disponibiliza backups gerenciados para download; não considerar a existência de snapshots internos como uma cópia externa recuperável. Incluir banco, Storage e arquivos de configuração.
+- Configurar SMTP próprio e confirmar entrega de convites, confirmação e recuperação de senha. O SMTP padrão do Supabase não deve ser usado em produção.
 - Configurar variáveis, Turnstile, URLs e domínio de produção.
-- CI de lint, typecheck e build já está configurado e passou no workflow da PR. Versionar `package-lock.json` ainda é necessário para instalação reproduzível.
+- CI de lint, typecheck e build já está configurado. O bootstrap do `package-lock.json` está em execução; após gerar e validar o lockfile, migrar a instalação do CI para `npm ci`.
 - Revisar localização/região de processamento da Vercel e fluxo de transferência internacional de dados.
 - Fazer validação ponta a ponta em Preview com perfis admin e missionário.
 - Obter aprovação final do responsável antes de abrir cadastro ou inserir dados reais.
