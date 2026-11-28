@@ -40,6 +40,13 @@ Este documento separa decisões e acessos que dependem do responsável do projet
 - Concluir CI com npm ci após versionamento do package-lock.json.
 - Fazer revisão final da PR e smoke tests em Preview.
 
+### A5. Proteção do repositório
+- [ ] Em GitHub > Settings > Branches, criar uma regra para `main`.
+- [ ] Exigir pull request antes de merge.
+- [ ] Exigir que o check `quality` (workflow Quality checks) passe antes do merge.
+- [ ] Bloquear force-push e exclusão da branch.
+- [ ] Como o projeto está em plano Free e a integração atual não tem permissão administrativa para configurar regras, essa etapa deve ser salva pelo proprietário do repositório.
+
 ## C. Limites de autorização
 - Não publicar produção, abrir cadastro público, integrar a PR, excluir dados existentes, enviar convites, criar contas, contratar serviços ou ativar recursos pagos sem a autorização específica aplicável.
 - Não usar dados reais para os testes de isolamento.
