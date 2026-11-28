@@ -1,94 +1,104 @@
-## Estado atual
+## Estado atual — homologação em 28/11/2026
 
-Ambiente de staging: projeto Supabase **Escuta Missionaria**, regiao Sao Paulo (`sa-east-1`). Banco sem dados reais.
+Ambiente Supabase `tadxnadthekahoftsdei`, região São Paulo (`sa-east-1`). Este ambiente contém contas e registros de teste; não deve ser descrito como banco vazio.
 
-- Migrations 001 a 011 aplicadas com sucesso.
-- 13 tabelas publicas criadas; RLS habilitado nas 13.
-- Funcoes `SECURITY DEFINER` isoladas no esquema `private`; nenhuma permanece em `public`.
-- Privilegios de `TRUNCATE`, `REFERENCES` e `TRIGGER` removidos de roles da API.
-- Indices para chaves estrangeiras e fila de cadastro criados.
-- Tabela de tentativas antiabuso sem acesso de leitura/escrita para `anon` e `authenticated`; apenas backend privilegiado acessa hashes.
-- Advisor de seguranca: sem alertas.
-- Advisor de saude: sem alertas.
-- Advisor de desempenho: avisos informativos de indices nao usados (ambiente ainda vazio) e politicas permissivas sobrepostas (separacao de acesso administrativo e acesso do titular).
-- Teste RLS temporario A/B: aprovado; cada missionario visualizou somente seus proprios dados. Registros revertidos com `ROLLBACK`.
-- Teste de consulta publica: aprovado; visitante anonimo visualizou somente perfil publicado com consentimento vigente. Registros revertidos.
-- Teste de escalacao de privilegio: aprovado; missionario nao conseguiu alterar o proprio papel para admin.
-- Teste de submissao de perfil: aprovado; missionario enviou perfil para revisao, sem poder aprovar ou publicar a si mesmo.
-- Teste de trigger de atualizacao: aprovado.
-- Edge Functions `submit-registration` (JWT desativado por ser formulario publico, com Turnstile obrigatorio) e `approve-registration` (JWT obrigatorio e verificacao de administrador ativo) publicadas.
-- Formulario publico, login, aceite de convite, painel administrativo inicial e rascunho do Aviso de Privacidade criados em Next.js.
-- Build de producao aprovado no GitHub Actions com Next.js 16.4.6, React 19.3.1 e Supabase JS 2.119.2.
-- Aceite expresso do Aviso de Privacidade registrado no banco com versao e data; aviso permanece preliminar e bloqueia abertura publica ate revisao.
-- Build de producao aprovado no GitHub Actions.
-- Teste de privilegios da fila: anon sem SELECT; authenticated com SELECT sujeito a RLS; sem UPDATE direto; service_role com UPDATE.
-- Teste de RLS com usuario autenticado sem papel administrativo: sem linhas visiveis na fila.
-- Edge Function de aprovacao/rejeicao atualizada e publicada; teste ponta a ponta com conta administrativa real ainda pendente.
-- Testes end-to-end de convite por e-mail, login, recuperacao de acesso e painel administrativo: pendentes.
-- Segredos `TURNSTILE_SECRET_KEY`, `RATE_LIMIT_SALT`, `APP_ORIGIN` e `INVITE_REDIRECT_URL` ainda precisam ser configurados no painel Supabase.
-- Chave publica Turnstile e variaveis `NEXT_PUBLIC_*` precisam ser configuradas na Vercel.
-- Cadastro publico do Auth deve ser desativado e o primeiro administrador deve ser inicializado manualmente conforme `docs/SETUP.md`.
-- Storage ainda nao foi configurado.
+### Inventário observado
 
-## Preparacao do ambiente de teste
+- 1 administrador ativo e 1 missionário ativo.
+- 4 períodos trimestrais provisionados (Q4/2026 a Q3/2027).
+- 2 relatórios existentes.
+- O PDF real usado no teste de anexos foi removido pelo painel. Após a remoção, havia 0 linhas em `missionary_update_attachments` e 0 objetos no bucket privado.
+- Não foi feita limpeza de contas nem de outros dados.
 
-Criar um projeto Supabase separado em Sao Paulo (sa-east-1), sem dados reais. Aplicar a migration inicial somente nesse ambiente. Criar:
-- um usuario administrador de teste;
-- dois usuarios missionarios distintos (A e B);
-- um visitante anonimo;
-- periodos de relatorio para A e B;
-- uma organizacao vinculada somente a A;
-- consentimentos de teste.
+### Banco e migrations
 
-Nao reutilizar contas ou dados reais de missionarios.
+- 22 versões de migration registradas no Supabase e representadas por arquivos timestamped em `supabase/migrations/`.
+- Última versão registrada: `20261128221819` (`enforce_current_quarter_reports`).
+- RLS habilitado nas tabelas públicas auditadas.
+- Funções privilegiadas mantidas no schema `private`.
+- Bucket `missionary-report-attachments` privado, limite de 10 MB e allowlist JPEG/PNG/WEBP/PDF.
+- Limite de cinco anexos por relatório aplicado no backend com proteção contra concorrência.
+- Exclusão de metadados é bloqueada enquanto o objeto físico existir; exclusão do relatório/missionário é restrita enquanto houver metadados vinculados.
+- Retenção dos anexos: 24 meses após aprovação; vencimento não executa descarte automático.
+- Advisor de segurança: único alerta restante é `Leaked Password Protection Disabled`, limitação do plano atual. Não considerar proteção HaveIBeenPwned habilitada.
 
-## Matriz de autorizacao
+### Funcionalidades testadas
 
-| Caso | Identidade | Operacao | Resultado esperado |
+- Login e recuperação de senha no Preview.
+- Redirecionamento por perfil.
+- Edição do perfil do missionário.
+- Provisionamento de períodos trimestrais.
+- Rascunho, envio, análise, pedido de complementação, reenvio e aprovação de relatório.
+- Visualização de relatórios pela administração e pelo missionário responsável.
+- Upload e visualização de PDF real pelos dois perfis.
+- Remoção do PDF pelo painel: Storage e metadados removidos, sem órfãos.
+- Bloqueio de remoção direta dos metadados e de exclusão do relatório enquanto o objeto físico existe.
+- Bloqueio de criação e edição de relatório futuro; criação em período vigente permitida em teste transacional com rollback.
+- Envio atrasado continua permitido conforme regra aprovada.
+
+### Pendências conhecidas
+
+- Teste completo de isolamento entre dois missionários distintos ainda depende de duas contas de teste autorizadas.
+- Aviso de Privacidade permanece preliminar.
+- Retenção e descarte de relatórios textuais e dados cadastrais ainda precisam de política aprovada.
+- SMTP próprio, backup/restauração e resposta a incidentes precisam de validação.
+- CI está sendo ampliado para lint, TypeScript e build; lockfile ainda precisa ser gerado/versionado para instalação reproduzível.
+- Produção, domínio e variáveis Production ainda não foram liberados/configurados.
+- A proteção de senha vazada via HaveIBeenPwned permanece desativada no plano atual.
+
+## Preparação do ambiente de teste
+
+Usar ambiente de homologação separado da produção. Para testes de isolamento, utilizar dois missionários de teste distintos, um administrador e um visitante anônimo. Não reutilizar dados pessoais reais sem necessidade e autorização.
+
+## Matriz de autorização
+
+| Caso | Identidade | Operação | Resultado esperado |
 |---|---|---|---|
-| RLS-01 | Visitante anonimo | Ler perfil publico publicado com consentimento | Permitido |
-| RLS-02 | Visitante anonimo | Ler perfil em rascunho ou sem consentimento vigente | Bloqueado |
-| RLS-03 | Visitante anonimo | Ler profiles, missionaries, relatorios, pedidos privados ou consentimentos | Bloqueado |
-| RLS-04 | Missionario A | Ler seus dados e relatorios | Permitido |
-| RLS-05 | Missionario A | Ler dados privados do missionario B | Bloqueado |
-| RLS-06 | Missionario A | Consultar organizacao a que esta vinculado | Permitido |
-| RLS-07 | Missionario A | Consultar organizacao sem vinculo | Bloqueado |
-| RLS-08 | Missionario A | Alterar seu proprio papel para admin ou ativar a conta | Bloqueado pelo trigger |
-| RLS-09 | Missionario A | Criar relatorio em rascunho para seu proprio periodo | Permitido |
-| RLS-10 | Missionario A | Associar relatorio a periodo do missionario B | Bloqueado pela chave estrangeira composta |
-| RLS-11 | Missionario A | Enviar relatorio com periodo aberto | Permitido |
-| RLS-12 | Missionario A | Enviar relatorio com periodo fechado ou futuro | Bloqueado |
-| RLS-13 | Missionario A | Alterar relatorio depois do envio | Bloqueado |
-| RLS-14 | Missionario A | Alterar somente justificativa do periodo | Permitido |
-| RLS-15 | Missionario A | Alterar datas ou status do periodo | Bloqueado pelo trigger |
-| RLS-16 | Missionario A | Inserir consentimento de revogacao | Permitido; evento anterior permanece |
-| RLS-17 | Missionario A | Alterar ou apagar evento de consentimento | Bloqueado por privilegios |
-| RLS-18 | Administrador | Aprovar/reprovar solicitacao e revisar relatorio | Permitido |
-| RLS-19 | Administrador | Publicar perfil sem consentimento vigente | Bloqueado pelo trigger |
-| RLS-20 | Administrador | Publicar perfil com consentimento e aprovacao de admin ativo | Permitido |
+| RLS-01 | Visitante anônimo | Ler perfil público publicado com consentimento | Permitido |
+| RLS-02 | Visitante anônimo | Ler perfil em rascunho ou sem consentimento vigente | Bloqueado |
+| RLS-03 | Visitante anônimo | Ler perfis privados, relatórios, pedidos ou consentimentos | Bloqueado |
+| RLS-04 | Missionário A | Ler seus dados e relatórios | Permitido |
+| RLS-05 | Missionário A | Ler dados privados do missionário B | Bloqueado |
+| RLS-06 | Missionário A | Consultar organização a que está vinculado | Permitido |
+| RLS-07 | Missionário A | Consultar organização sem vínculo | Bloqueado |
+| RLS-08 | Missionário A | Alterar seu próprio papel para admin ou ativar a conta | Bloqueado |
+| RLS-09 | Missionário A | Criar relatório em rascunho para seu próprio período vigente | Permitido |
+| RLS-10 | Missionário A | Associar relatório a período do missionário B | Bloqueado |
+| RLS-11 | Missionário A | Enviar relatório de período vigente ou atrasado | Permitido |
+| RLS-12 | Missionário A | Criar/editar relatório antes do início do trimestre | Bloqueado |
+| RLS-13 | Missionário A | Alterar relatório depois do envio | Bloqueado |
+| RLS-14 | Missionário A | Alterar somente justificativa do período | Permitido conforme política |
+| RLS-15 | Missionário A | Alterar datas ou status do período | Bloqueado |
+| RLS-16 | Missionário A | Inserir consentimento de revogação | Permitido; evento anterior permanece |
+| RLS-17 | Missionário A | Alterar ou apagar evento de consentimento | Bloqueado |
+| RLS-18 | Administrador | Revisar e aprovar relatório | Permitido |
+| RLS-19 | Administrador | Publicar perfil sem consentimento vigente | Bloqueado |
+| RLS-20 | Administrador | Publicar perfil com consentimento e aprovação | Permitido |
 | RLS-21 | Administrador | Consultar trilha de auditoria | Permitido |
-| RLS-22 | Missionario | Consultar trilha de auditoria | Bloqueado |
+| RLS-22 | Missionário | Consultar trilha de auditoria | Bloqueado |
+
+## Critérios para liberar produção
+
+- Histórico de migrations alinhado e diff revisado para o projeto Supabase correto.
+- Todos os casos RLS-01 a RLS-22 aprovados, incluindo teste real A/B.
+- Nenhum acesso cruzado entre missionários.
+- Nenhum segredo privilegiado no frontend ou repositório.
+- Fluxos de cadastro, convite, login e recuperação testados ponta a ponta.
+- Storage privado testado com URLs assinadas, expiração e remoção.
+- Backup, restauração, retenção e resposta a incidente definidos.
+- Aviso de privacidade, consentimentos e bases legais revisados.
+- Variáveis, Auth, SMTP, Turnstile, domínio e deploy de produção configurados.
+- Aprovação explícita do responsável antes da primeira carga de dados reais.
 
 ## Fluxos funcionais
 
-1. **Cadastro:** solicitacao publica recebida por Edge Function com validacao, CAPTCHA e rate limit. A solicitacao fica pendente; nenhum usuario recebe acesso automaticamente.
-2. **Convite:** somente apos aprovacao administrativa o backend envia convite. O perfil nasce como pending e so ganha acesso apos ativacao administrativa.
-3. **Relatorio trimestral:** admin abre periodo; missionario preenche rascunho; envia; admin revisa; admin aprova ou solicita revisao.
-4. **Consentimento:** missionario concede consentimento com versao de politica; revogacao cria novo evento; a publicacao deve desaparecer imediatamente da consulta publica.
-5. **Auditoria:** operacoes relevantes geram eventos sem copiar textos privados, pedidos de oracao ou dados financeiros para a tabela de auditoria.
+1. Cadastro: solicitação pública validada por Turnstile e rate limit; não cria acesso automaticamente.
+2. Convite: somente após aprovação administrativa.
+3. Relatório trimestral: rascunho, envio, revisão, complementação ou aprovação.
+4. Consentimento: eventos registrados; publicação exige consentimento vigente e aprovação.
+5. Anexos: armazenamento privado; envio de relatório não autoriza divulgação pública.
+6. Auditoria: operações relevantes registradas sem copiar conteúdo privado desnecessário.
 
-## Criterios para liberar producao
+## Observação
 
-- Migration executada sem erro em staging.
-- Todos os casos RLS-01 a RLS-22 aprovados.
-- Nenhum acesso cruzado entre missionarios.
-- Nenhum segredo service_role no frontend ou repositorio.
-- Fluxo de cadastro e convite testado ponta a ponta.
-- Storage privado testado com URLs assinadas e expiracao, antes de aceitar arquivos.
-- Backup, recuperacao, politicas de retencao e processo de resposta a incidente definidos.
-- Aviso de privacidade, consentimentos e bases legais revisados para LGPD.
-- Aprovacao explicita do responsavel pelo projeto antes da primeira carga de dados reais.
-
-## Observacao
-
-A migration inicial nao configura sozinha Edge Functions, CAPTCHA, envio de e-mail, Storage, backups ou telas da aplicacao. Esses componentes precisam ser implementados e testados separadamente.
+A aplicação, banco, Edge Functions, CAPTCHA, e-mail, Storage, backups e telas são componentes distintos. A aprovação de um teste não substitui a validação dos demais.
