@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { getSupabase } from "@/lib/supabase";
 
 type RequestRow = {
@@ -48,6 +49,8 @@ export default function AdminPage() {
     setLoading(false);
   }, [router]);
 
+  // The loader synchronizes the page with the authenticated Supabase session.
+  // eslint-disable-next-line react-hooks/set-state-in-effect
   useEffect(() => { void load(); }, [load]);
 
   async function approve(id: string) {
@@ -89,7 +92,7 @@ export default function AdminPage() {
   return (
     <main className="admin-shell">
       <header className="admin-header">
-        <a className="auth-brand" href="/">Escuta Missionária</a>
+        <Link className="auth-brand" href="/">Escuta Missionária</Link>
         <button className="text-button" onClick={logout}>Sair</button>
       </header>
       <section className="admin-content">
@@ -97,7 +100,7 @@ export default function AdminPage() {
         <h1>Solicitações de participação</h1>
         <p className="admin-lead">Analise os pedidos recebidos. O convite só é enviado após sua aprovação.</p>
         <div className="request-actions" style={{marginBottom: "22px"}}>
-          <a className="submit-button" href="/admin/relatorios" style={{display:"inline-block",width:"auto",textDecoration:"none"}}>Acessar relatórios trimestrais</a>
+          <Link className="submit-button" href="/admin/relatorios" style={{display:"inline-block",width:"auto",textDecoration:"none"}}>Acessar relatórios trimestrais</Link>
         </div>
         {notice && <div role="status" className="notice success">{notice}</div>}
         {error && <div role="alert" className="notice error">{error}</div>}
