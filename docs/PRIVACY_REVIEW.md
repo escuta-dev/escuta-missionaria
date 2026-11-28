@@ -97,4 +97,6 @@
 
 ## 8. Estado desta revisão
 
+Snapshot técnico consultado em 28/11/2026: zero perfis públicos publicados, zero consentimentos ativos, zero metadados de anexos e zero objetos no bucket de anexos de relatórios. Esse retrato pode mudar conforme a homologação evoluir e deve ser revalidado antes da produção.
+
 Este documento é um inventário técnico e uma lista de decisões. Não declara conformidade integral com a LGPD. A produção permanece bloqueada até a validação das decisões pendentes e dos controles operacionais.
