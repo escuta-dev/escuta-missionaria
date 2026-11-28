@@ -24,6 +24,7 @@ const fields: {key:keyof FormState; label:string; type?:"number"}[] = [
  {key:"next_steps",label:"Planos e próximos passos"},{key:"prayer_requests",label:"Pedidos de oração"}
 ];
 const date = (v:string|null) => v ? new Date(v+"T12:00:00").toLocaleDateString("pt-BR") : "Não definido";
+const localToday = () => { const now = new Date(); return new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0,10); };
 const title = (p:Period) => { const d=new Date(p.period_start+"T12:00:00"); return (Math.floor(d.getMonth()/3)+1)+"º trimestre de "+d.getFullYear(); };
 const label = (s?:Report["status"]) => !s ? "Não iniciado" : ({draft:"Rascunho",submitted:"Enviado — aguardando análise",under_review:"Em análise",approved:"Aprovado",revision_requested:"Complementação solicitada"}[s]);
 
@@ -36,7 +37,8 @@ export default function MissionaryReportsPage() {
  const [form,setForm]=useState<FormState>(blank);
  const selected=useMemo(()=>periods.find(p=>p.id===selectedId)??null,[periods,selectedId]);
  const report=useMemo(()=>reports.find(r=>r.reporting_period_id===selectedId),[reports,selectedId]);
- const editable=!report || report.status==="draft" || report.status==="revision_requested";
+ const periodStarted=!!selected && selected.period_start<=localToday();
+ const editable=periodStarted && (!report || report.status==="draft" || report.status==="revision_requested");
 
  async function load() {
   setLoading(true); setError("");
@@ -88,6 +90,7 @@ export default function MissionaryReportsPage() {
  {loading?<p>Carregando períodos...</p>:periods.length===0?<div className="empty-state"><h2>Nenhum período disponível</h2><p>A administração ainda precisa preparar os períodos de acompanhamento.</p></div>:
  <div className="report-layout"><aside className="report-period-list"><h2>Períodos</h2>{periods.map(p=>{const r=reports.find(x=>x.reporting_period_id===p.id);const late=!!p.due_date&&new Date(p.due_date+"T23:59:59")<new Date()&&(!r||r.status==="draft"||r.status==="revision_requested");return <button key={p.id} className={"report-period-button "+(selectedId===p.id?"selected":"")} onClick={()=>setSelectedId(p.id)}><strong>{title(p)}</strong><span>{label(r?.status)}</span>{late&&<small>Prazo encerrado — envio continua disponível</small>}{p.status==="upcoming"&&<small>Período futuro</small>}</button>;})}</aside>
  {selected&&<section className="report-form-card"><div className="report-form-heading"><div><span className="eyebrow" style={{color:"var(--gold)"}}>Atualização do trabalho</span><h2>{title(selected)}</h2><p>Período: {date(selected.period_start)} a {date(selected.period_end)} · Prazo: {date(selected.due_date)}</p></div><span className="report-status">{label(report?.status)}</span></div>
+ {!periodStarted&&<div className="notice"><strong>Período ainda não iniciado.</strong> Você poderá preencher e enviar este relatório a partir de {date(selected.period_start)}.</div>}
  {report?.review_note&&<div className="notice error"><strong>Orientação da administração:</strong> {report.review_note}</div>}
  <div className="form-grid report-fields">{fields.map(f=><div className="field full" key={f.key}><label htmlFor={f.key}>{f.label}</label>{f.type==="number"?<input id={f.key} type="number" min="0" step="1" value={form[f.key]} disabled={!editable} onChange={e=>setForm(x=>({...x,[f.key]:e.target.value}))}/>:<textarea id={f.key} value={form[f.key]} disabled={!editable} onChange={e=>setForm(x=>({...x,[f.key]:e.target.value}))}/>}</div>)}</div>
  {report?.id&&<MissionaryReportAttachments updateId={report.id} missionaryId={missionaryId} editable={editable}/>}
