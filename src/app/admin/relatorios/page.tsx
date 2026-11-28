@@ -5,10 +5,11 @@ import { getSupabase } from "@/lib/supabase";
 import { MissionaryReportAttachments } from "@/components/missionary-report-attachments";
 
 type Period={id:string;missionary_id:string;period_start:string;period_end:string;due_date:string|null;status:"upcoming"|"open"|"closed"};
-type Update={id:string;reporting_period_id:string;missionary_id:string;activities:string|null;results:string|null;challenges:string|null;community_relationship:string|null;people_reached:number|null;testimony:string|null;support_situation:string|null;urgent_needs:string|null;support_needed:string|null;next_steps:string|null;prayer_requests:string|null;status:"draft"|"submitted"|"under_review"|"approved"|"revision_requested";submitted_at:string|null;reviewed_at:string|null;review_note:string|null};
+type Update={id:string;reporting_period_id:string;missionary_id:string;activities:string|null;results:string|null;challenges:string|null;community_relationship:string|null;people_reached:number|null;testimony:string|null;support_situation:string|null;urgent_needs:string|null;support_needed:string|null;next_steps:string|null;prayer_requests:string|null;status:"draft"|"submitted"|"under_review"|"approved"|"revision_requested";submitted_at:string|null;reviewed_at:string|null;approved_at:string|null;attachments_retention_expires_at:string|null;review_note:string|null};
 type Missionary={id:string;profile_id:string};
 type Profile={id:string;full_name:string};
 const fmt=(v:string|null)=>v?new Date(v+"T12:00:00").toLocaleDateString("pt-BR"):"—";
+const fmtDateTime=(v:string|null)=>v?new Date(v).toLocaleString("pt-BR"):"—";
 const quarter=(v:string)=>{const d=new Date(v+"T12:00:00");return (Math.floor(d.getMonth()/3)+1)+"º trimestre de "+d.getFullYear();};
 const status=(s?:Update["status"])=>!s?"Pendente":({draft:"Rascunho",submitted:"Enviado",under_review:"Em análise",approved:"Aprovado",revision_requested:"Complementação solicitada"}[s]);
 
@@ -29,7 +30,7 @@ export default function AdminReportsPage(){
   const [p,m,u]=await Promise.all([
    sb.from("reporting_periods").select("id,missionary_id,period_start,period_end,due_date,status").order("period_start",{ascending:false}),
    sb.from("missionaries").select("id,profile_id"),
-   sb.from("missionary_updates").select("id,reporting_period_id,missionary_id,activities,results,challenges,community_relationship,people_reached,testimony,support_situation,urgent_needs,support_needed,next_steps,prayer_requests,status,submitted_at,reviewed_at,review_note")
+   sb.from("missionary_updates").select("id,reporting_period_id,missionary_id,activities,results,challenges,community_relationship,people_reached,testimony,support_situation,urgent_needs,support_needed,next_steps,prayer_requests,status,submitted_at,reviewed_at,approved_at,attachments_retention_expires_at,review_note")
   ]);
   if(p.error||m.error||u.error){setError("Não foi possível carregar a fila de relatórios.");setLoading(false);return;}
   const ms=(m.data??[]) as Missionary[];
@@ -61,7 +62,7 @@ export default function AdminReportsPage(){
  {loading?<p>Carregando relatórios...</p>:periods.length===0?<div className="empty-state">Nenhum período disponível.</div>:
  <div className="request-list">{periods.map(p=>{const u=updates.find(x=>x.reporting_period_id===p.id);const late=!!p.due_date&&new Date(p.due_date+"T23:59:59")<new Date()&&(!u||u.status==="draft"||u.status==="revision_requested");return <article className="request-card" key={p.id}>
  <div className="request-top"><div><h2>{names[p.missionary_id]??"Missionário"}</h2><p className="request-date">{quarter(p.period_start)} · {fmt(p.period_start)} a {fmt(p.period_end)}</p></div><span className="report-status">{late?"Atrasado":status(u?.status)}</span></div>
- <div className="request-meta"><span>Prazo: {fmt(p.due_date)}</span><span>Status: {status(u?.status)}</span>{u?.submitted_at&&<span>Enviado: {new Date(u.submitted_at).toLocaleString("pt-BR")}</span>}</div>
+ <div className="request-meta"><span>Prazo: {fmt(p.due_date)}</span><span>Status: {status(u?.status)}</span>{u?.submitted_at&&<span>Enviado: {new Date(u.submitted_at).toLocaleString("pt-BR")}</span>}{u?.status==="approved"&&<span>Prazo de retenção dos anexos: até {fmtDateTime(u.attachments_retention_expires_at)}</span>}{u?.status==="approved"&&u.attachments_retention_expires_at&&new Date(u.attachments_retention_expires_at)<new Date()&&<span>Retenção vencida: descarte administrativo pode ser avaliado (não automático).</span>}</div>
  {!u||u.status==="draft"?<p className="request-summary">Ainda não há relatório enviado.</p>:<>
  <details className="admin-report-details">
  <summary>Visualizar relatório completo e ações</summary>
