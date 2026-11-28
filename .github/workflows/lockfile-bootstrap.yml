@@ -1,0 +1,35 @@
+name: One-time lockfile bootstrap
+
+on:
+  push:
+    branches:
+      - fix/missionary-login-routing
+
+permissions:
+  contents: write
+
+jobs:
+  lockfile:
+    if: "!contains(github.event.head_commit.message, '[skip lockfile bootstrap]')"
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: fix/missionary-login-routing
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Generate deterministic npm lockfile
+        run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+      - name: Commit lockfile once
+        run: |
+          if git diff --quiet -- package-lock.json; then
+            echo "package-lock.json already current"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add package-lock.json
+          git commit -m "Add reproducible npm lockfile [skip lockfile bootstrap]"
+          git push origin HEAD:fix/missionary-login-routing
