@@ -1,40 +1,42 @@
-# Escuta Missionaria
+# Escuta Missionária
 
-Plataforma independente de escuta, acompanhamento, conexao e apoio a missionarios brasileiros que atuam no Brasil ou no exterior.
+Plataforma independente de escuta, acompanhamento, conexão e apoio a missionários brasileiros que atuam no Brasil ou no exterior.
 
-## Principios do projeto
+## Princípios do projeto
 
-- Cuidado e acompanhamento, nao fiscalizacao.
-- Dados pessoais, financeiros e pedidos de oracao privados por padrao.
-- Publicacao de perfil e conteudo somente com consentimento explicito e aprovacao administrativa.
-- Apoio financeiro realizado diretamente entre apoiador e missionario/organizacao; a plataforma nao custodia recursos.
-- Acesso individual por missionario, com aprovacao administrativa.
+- Cuidado e acompanhamento, não fiscalização.
+- Dados pessoais, financeiros e pedidos de oração privados por padrão.
+- Publicação de perfil e conteúdo somente com consentimento explícito e aprovação administrativa.
+- Apoio financeiro realizado diretamente entre apoiador e missionário/organização; a plataforma não custodia recursos.
+- Acesso individual por missionário, com aprovação administrativa.
 
 ## Arquitetura
 
 - Next.js + TypeScript
-- Supabase (PostgreSQL, Auth e Row Level Security)
+- Supabase (PostgreSQL, Auth, Row Level Security e Storage privado)
 - Vercel
 - GitHub
-- Cloudflare Turnstile para protecao do formulario publico
+- Cloudflare Turnstile para proteção do formulário público
 
-## Estado tecnico
+## Estado técnico em 28/11/2026
 
-- Banco Supabase de staging em Sao Paulo (`sa-east-1`).
-- Migrations 001 a 011 aplicadas.
-- 13 tabelas publicas com RLS habilitado.
-- Funcoes privilegiadas isoladas no esquema `private`.
-- Testes iniciais de isolamento entre missionarios, visibilidade publica e protecao de privilegios aprovados.
-- Edge Functions `submit-registration` e `approve-registration` publicadas; aprovacao e rejeicao protegidas por verificacao de administrador.
-- Formulario publico inicial, login, aceite de convite, painel inicial de administracao e rascunho do Aviso de Privacidade criados no Next.js.
-- Sem dados reais de missionarios neste ambiente.
+- Ambiente Supabase de homologação em São Paulo (`sa-east-1`).
+- Histórico de migrations reconciliado com 22 versões aplicadas no banco.
+- RLS habilitado nas tabelas do schema público auditadas.
+- Cadastro por solicitação e aprovação administrativa, com Edge Functions protegidas.
+- Áreas de administração e missionário, edição de perfil e relatórios trimestrais implementados.
+- Relatórios privados, com revisão administrativa, complementação e aprovação.
+- Anexos privados em Storage, limite de cinco arquivos por relatório, 10 MB por arquivo e retenção de 24 meses após aprovação, sem descarte automático.
+- Regra de banco e interface impede iniciar/editar relatórios antes do início do trimestre; envio atrasado continua permitido.
+- Preview Vercel ativo para homologação; produção ainda não liberada.
+- Aviso de Privacidade ainda preliminar. Não cadastrar missionários reais nem abrir participação pública até revisão jurídica/operacional e conclusão dos critérios de liberação.
 
-## Documentacao
+## Documentação
 
-- [Configuracao do ambiente e primeiro administrador](docs/SETUP.md)
-- [Migration inicial](supabase/migrations/001_initial_schema.sql)
+- [Configuração do ambiente e primeiro administrador](docs/SETUP.md)
+- [Histórico de migrations](supabase/migrations/)
 - [Plano de testes e resultados](supabase/TEST_PLAN.md)
 
-## Seguranca
+## Segurança
 
-Nunca versionar chaves secretas, tokens, senhas, dados pessoais de missionarios ou informacoes de campos missionarios sensiveis. A chave `service_role` e qualquer chave `sb_secret_...` devem permanecer exclusivamente no backend confiavel.
+Nunca versionar chaves secretas, tokens, senhas, dados pessoais de missionários ou informações sensíveis. A chave `service_role` e qualquer chave `sb_secret_...` devem permanecer exclusivamente no backend confiável.
