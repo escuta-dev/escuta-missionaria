@@ -58,7 +58,7 @@ export default function Home() {
     const formElement = event.currentTarget;
     setNotice(null);
     if (!captchaToken) {
-      setNotice({ kind: "error", text: "Conclua a verificacao de seguranca antes de enviar." });
+      setNotice({ kind: "error", text: "Conclua a verificação de segurança antes de enviar." });
       return;
     }
 
@@ -66,7 +66,7 @@ export default function Home() {
     const endpoint = process.env.NEXT_PUBLIC_REGISTRATION_FUNCTION_URL;
     const apiKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
     if (!endpoint || !apiKey) {
-      setNotice({ kind: "error", text: "O formulario ainda esta em configuracao. Tente novamente em breve." });
+      setNotice({ kind: "error", text: "O formulário ainda está em configuração. Tente novamente em breve." });
       return;
     }
 
@@ -86,15 +86,15 @@ export default function Home() {
         }),
       });
       const result = await response.json();
-      if (!response.ok) throw new Error(result.error ?? "Nao foi possivel enviar sua solicitacao.");
-      setNotice({ kind: "success", text: result.message ?? "Solicitacao recebida." });
+      if (!response.ok) throw new Error(result.error ?? "Não foi possível enviar sua solicitação.");
+      setNotice({ kind: "success", text: result.message ?? "Solicitação recebida." });
       formElement.reset();
       setCaptchaToken("");
       if (widgetId.current && window.turnstile) window.turnstile.reset(widgetId.current);
     } catch (error) {
       setNotice({
         kind: "error",
-        text: error instanceof Error ? error.message : "Falha de comunicacao. Tente novamente.",
+        text: error instanceof Error ? error.message : "Falha de comunicação. Tente novamente.",
       });
     } finally {
       setLoading(false);
@@ -103,31 +103,151 @@ export default function Home() {
 
   return (
     <main className="page-shell">
-      <header className="topbar">
-        <div className="brand">
+      <header className="topbar public-topbar">
+        <a className="brand" href="#inicio" aria-label="Escuta Missionária - início">
           <span className="brand-mark">E</span>
           <span>ESCUTA MISSIONÁRIA</span>
-        </div>
-        <nav style={{ display: "flex", alignItems: "center", gap: 20 }}><a className="top-link" href="#solicitar-acesso">Solicitar participação</a><a className="top-link" href="/login">Acesso restrito</a></nav>
+        </a>
+        <nav className="public-nav" aria-label="Navegação principal">
+          <a className="top-link" href="#projeto">O projeto</a>
+          <a className="top-link" href="#como-funciona">Como funciona</a>
+          <a className="top-link" href="#participar">Participar</a>
+          <a className="top-link nav-login" href="/login">Área restrita</a>
+        </nav>
       </header>
 
-      <section className="hero">
-        <div className="hero-inner">
+      <section className="hero public-hero" id="inicio">
+        <div className="hero-inner public-hero-inner">
           <div>
-            <div className="eyebrow">Cuidado • Conexão • Apoio</div>
-            <h1>Quem cuida de quem vive em missão?</h1>
+            <div className="eyebrow">Cuidado • Escuta • Conexão</div>
+            <h1>Escutar também é uma forma de cuidar.</h1>
             <p>
-              A Escuta Missionária nasce para ouvir histórias, reconhecer desafios e aproximar
-              missionários de pessoas, igrejas e organizações que desejam caminhar junto.
+              Uma iniciativa independente para ouvir histórias, compreender desafios e
+              acompanhar a realidade de missionários brasileiros — valorizando quem também
+              precisa ser cuidado.
             </p>
+            <div className="hero-actions">
+              <a className="hero-primary" href="#projeto">Conheça o projeto</a>
+              <a className="hero-secondary" href="#participar">Quero participar</a>
+            </div>
           </div>
           <div className="hero-note">
+            <span className="hero-note-label">Uma lembrança que nos inspira</span>
             “Cuidar de jardins desconhecidos também faz parte da missão.”
           </div>
         </div>
       </section>
 
-      <section className="content" id="solicitar-acesso">
+      <section className="public-section project-section" id="projeto">
+        <div className="public-section-inner project-grid">
+          <div>
+            <div className="eyebrow section-eyebrow">O projeto</div>
+            <h2>Por trás de cada missão, existe uma história que merece ser ouvida.</h2>
+          </div>
+          <div className="section-copy">
+            <p>
+              A Escuta Missionária é uma iniciativa independente de acolhimento,
+              escuta e acompanhamento. Queremos abrir espaço para que missionários
+              compartilhem sua caminhada, suas experiências e os desafios que fazem
+              parte do serviço missionário.
+            </p>
+            <p>
+              Não somos uma agência de envio nem um órgão de fiscalização. Nosso
+              propósito é compreender, valorizar e contribuir para uma cultura de
+              cuidado com quem serve em diferentes contextos.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section className="public-section identity-section" aria-labelledby="identity-heading">
+        <div className="public-section-inner">
+          <div className="section-heading centered">
+            <div className="eyebrow section-eyebrow">Nossa identidade</div>
+            <h2 id="identity-heading">O que nos move</h2>
+          </div>
+          <div className="identity-cards">
+            <article className="identity-card">
+              <span className="identity-number">01</span>
+              <h3>Missão</h3>
+              <p>Acolher e compreender a realidade de missionários brasileiros por meio da escuta, do acompanhamento e da conexão.</p>
+            </article>
+            <article className="identity-card">
+              <span className="identity-number">02</span>
+              <h3>Visão</h3>
+              <p>Contribuir para uma cultura missionária em que o cuidado com quem serve seja parte essencial da caminhada.</p>
+            </article>
+            <article className="identity-card">
+              <span className="identity-number">03</span>
+              <h3>Valores</h3>
+              <p>Respeito, confidencialidade, acolhimento, transparência, serviço e compromisso com a dignidade de cada pessoa.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section className="public-section process-section" id="como-funciona">
+        <div className="public-section-inner">
+          <div className="section-heading">
+            <div className="eyebrow section-eyebrow">Como funciona</div>
+            <h2>Uma caminhada de escuta e acompanhamento</h2>
+            <p>Um processo simples, cuidadoso e construído a partir da realidade de cada missionário.</p>
+          </div>
+          <div className="process-grid">
+            <article className="process-step">
+              <span>01</span><h3>Compartilhar</h3>
+              <p>O missionário apresenta sua trajetória e um pouco do contexto em que atua.</p>
+            </article>
+            <article className="process-step">
+              <span>02</span><h3>Ser ouvido</h3>
+              <p>As informações ajudam a compreender experiências, desafios e necessidades.</p>
+            </article>
+            <article className="process-step">
+              <span>03</span><h3>Acompanhar</h3>
+              <p>Registros periódicos permitem acompanhar a caminhada ao longo do tempo.</p>
+            </article>
+            <article className="process-step">
+              <span>04</span><h3>Conectar</h3>
+              <p>Quando apropriado, a iniciativa busca aproximar pessoas e redes de apoio.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section className="public-section participation-section" id="participar">
+        <div className="public-section-inner participation-grid">
+          <div>
+            <div className="eyebrow">Faça parte</div>
+            <h2>Há diferentes formas de caminhar junto.</h2>
+            <p>Conheça a iniciativa, compartilhe com sua comunidade ou, se você é missionário, envie um pedido para participar.</p>
+          </div>
+          <div className="participation-actions">
+            <a className="participation-link" href="#solicitar-acesso">
+              <span><strong>Sou missionário</strong><small>Solicitar participação na plataforma</small></span><span aria-hidden="true">↗</span>
+            </a>
+            <a className="participation-link" href="#contato">
+              <span><strong>Sou igreja ou apoiador</strong><small>Conhecer possibilidades de colaboração</small></span><span aria-hidden="true">↗</span>
+            </a>
+            <a className="participation-link" href="#contato">
+              <span><strong>Quero conhecer melhor</strong><small>Entrar em contato com o projeto</small></span><span aria-hidden="true">↗</span>
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <section className="public-section privacy-section">
+        <div className="public-section-inner privacy-message">
+          <div className="privacy-symbol" aria-hidden="true">♡</div>
+          <div>
+            <div className="eyebrow section-eyebrow">Cuidado e responsabilidade</div>
+            <h2>Escuta com respeito. Informação com responsabilidade.</h2>
+            <p>Relatos e dados pessoais são tratados como informações privadas. A participação não significa autorização para publicar histórias ou compartilhar informações identificáveis.</p>
+            <a href="/privacidade">Leia o Aviso de Privacidade →</a>
+          </div>
+        </div>
+      </section>
+
+      <section className="public-section registration-section" id="solicitar-acesso">
         <div className="registration-card">
           <div className="eyebrow" style={{ color: "var(--gold)" }}>Primeiro contato</div>
           <h2>Vamos nos conhecer?</h2>
@@ -190,7 +310,13 @@ export default function Home() {
         </div>
       </section>
 
-      <footer className="footer">Escuta Missionária · Uma iniciativa independente de cuidado e conexão</footer>
+      <footer className="public-footer" id="contato">
+        <div className="public-footer-inner">
+          <a className="brand footer-brand" href="#inicio"><span className="brand-mark">E</span><span>ESCUTA MISSIONÁRIA</span></a>
+          <p>Uma iniciativa independente de escuta, cuidado e conexão.</p>
+          <div className="footer-links"><a href="/privacidade">Privacidade</a><a href="/login">Área restrita</a><a href="#inicio">Voltar ao início ↑</a></div>
+        </div>
+      </footer>
     </main>
   );
 }
