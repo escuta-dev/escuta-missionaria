@@ -243,3 +243,120 @@ a { color: inherit; }
   .public-footer-inner { grid-template-columns: 1fr; }
   .public-footer p { line-height: 1.6; }
 }
+
+
+/* Cultural, warm and people-centered visual refresh */
+:root {
+  --blue-deep: #243f35;
+  --blue: #476b4d;
+  --sand: #f1e4cf;
+  --off-white: #fffaf1;
+  --gold: #c77b38;
+  --ink: #2e342d;
+  --muted: #6f746b;
+  --line: #e8dfd2;
+  --terracotta: #c85b3e;
+  --coral: #e77f66;
+  --leaf: #63845a;
+  --marigold: #e9b64b;
+}
+html, body { background: var(--off-white); }
+.brand { color: var(--blue-deep); }
+.brand-mark { border-color: var(--terracotta); color: var(--terracotta); font-weight: 700; }
+.public-nav .top-link { color: #536d52; }
+.public-nav .nav-login { border-color: #d8c6ae; color: var(--blue-deep); }
+.public-hero {
+  background:
+    radial-gradient(circle at 84% 16%, rgba(233,182,75,.24), transparent 27%),
+    linear-gradient(118deg, #263f35 0%, #365a43 62%, #4c6d4b 100%);
+  position: relative;
+  overflow: hidden;
+}
+.public-hero::after {
+  content: ""; position: absolute; width: 260px; height: 260px; border-radius: 50%;
+  right: -105px; bottom: -130px; background: rgba(231,127,102,.22);
+}
+.public-hero .eyebrow { color: #f1c879; }
+.public-hero p { color: #f0eee3; }
+.hero-primary { background: var(--marigold); color: #2e392d; }
+.hero-primary:hover { background: #f2c96e; }
+.hero-secondary { border-color: rgba(255,255,255,.52); }
+.hero-visual { position: relative; min-height: 390px; display: flex; align-items: center; justify-content: center; }
+.hero-portrait {
+  width: min(100%, 440px); height: 390px; object-fit: cover; display: block;
+  border-radius: 48% 48% 22px 22px; position: relative; z-index: 1;
+  box-shadow: 0 24px 60px rgba(15,32,22,.28);
+  border: 7px solid rgba(255,250,241,.88);
+}
+.hero-note {
+  position: absolute; z-index: 3; left: -18px; bottom: 8px; max-width: 300px;
+  padding: 20px 22px; border: 0; border-radius: 14px; background: #fff5df;
+  color: #394538; font: 600 18px/1.45 "Playfair Display", Georgia, serif;
+  box-shadow: 0 15px 38px rgba(15,32,22,.18);
+}
+.hero-note-label { color: var(--terracotta); margin-bottom: 10px; font-size: 9px; }
+.hero-color-shape { position: absolute; display: block; border-radius: 50%; z-index: 0; }
+.hero-color-shape-one { width: 105px; height: 105px; right: 0; top: 4px; background: var(--terracotta); }
+.hero-color-shape-two { width: 66px; height: 66px; left: 7px; top: 40px; background: var(--marigold); }
+.culture-strip { padding: 72px 28px 76px; background: #f4ead9; }
+.culture-strip-inner { max-width: 1104px; margin: 0 auto; }
+.culture-intro { display: flex; align-items: baseline; justify-content: space-between; gap: 36px; margin-bottom: 30px; }
+.culture-kicker { color: #a94f37; font: 600 clamp(25px,3vw,35px)/1.2 "Playfair Display", Georgia, serif; max-width: 490px; }
+.culture-intro p { max-width: 410px; margin: 0; color: #5f6759; font-size: 14px; line-height: 1.8; }
+.culture-gallery { display: grid; grid-template-columns: 1.3fr .85fr .85fr; gap: 16px; align-items: stretch; }
+.culture-image { position: relative; margin: 0; min-width: 0; overflow: hidden; border-radius: 16px; background: #d7c4a6; }
+.culture-image img { display: block; width: 100%; height: 265px; object-fit: cover; transition: transform .5s ease; }
+.culture-image:hover img { transform: scale(1.035); }
+.culture-image-wide img { height: 300px; }
+.culture-image-tall img { height: 300px; }
+.culture-image-small img { height: 300px; }
+.culture-image figcaption { position: absolute; left: 14px; bottom: 14px; padding: 8px 12px; border-radius: 20px; background: rgba(255,250,241,.93); color: #394538; font-size: 11px; font-weight: 700; }
+.project-section { background: #fffaf1; }
+.identity-section { background: #fff; }
+.identity-card:nth-child(1) { background: #f9e8df; border-color: #f0d2c5; }
+.identity-card:nth-child(2) { background: #f7edcf; border-color: #eadba8; }
+.identity-card:nth-child(3) { background: #e8efe2; border-color: #d3e0ca; }
+.identity-number { color: var(--terracotta); }
+.process-section { background: #f1f0e5; }
+.process-step { border-color: #d5a15b; }
+.process-step:nth-child(2) { border-color: var(--terracotta); }
+.process-step:nth-child(3) { border-color: var(--leaf); }
+.process-step:nth-child(4) { border-color: #8b6d9e; }
+.participation-section { background: #293f34; }
+.participation-section .eyebrow { color: var(--marigold); }
+.participation-link > span:last-child { color: var(--marigold); }
+.privacy-symbol { background: #f7e2d6; color: var(--terracotta); }
+.privacy-message a { color: #a94f37; }
+.registration-section { background: #f4ead9; }
+.registration-card { border-color: #eadbc7; box-shadow: 0 18px 50px rgba(82,57,32,.08); }
+.registration-card h2 { color: var(--blue-deep); }
+.field input:focus, .field textarea:focus, .field select:focus { border-color: var(--leaf); box-shadow: 0 0 0 3px rgba(99,132,90,.15); }
+.submit-button { background: var(--terracotta); color: #fffaf1; }
+.submit-button:hover { background: #a94f37; }
+.consent-label input { accent-color: var(--leaf); }
+.consent-label a { color: #a94f37; }
+.public-footer { background: #20372e; }
+.footer-brand .brand-mark { color: var(--marigold); border-color: var(--marigold); }
+@media (max-width: 850px) {
+  .hero-visual { min-height: 340px; }
+  .hero-portrait { height: 340px; }
+  .culture-gallery { grid-template-columns: 1fr 1fr; }
+  .culture-image-wide { grid-column: 1 / -1; }
+  .culture-image-wide img { height: 260px; }
+  .culture-image-tall img, .culture-image-small img { height: 240px; }
+}
+@media (max-width: 680px) {
+  .hero-visual { min-height: 300px; margin-top: 8px; }
+  .hero-portrait { height: 300px; width: min(100%, 360px); }
+  .hero-note { left: 0; bottom: -12px; max-width: 270px; padding: 16px 18px; font-size: 16px; }
+  .hero-color-shape-one { right: 4px; width: 72px; height: 72px; }
+  .hero-color-shape-two { left: 0; top: 26px; width: 50px; height: 50px; }
+  .culture-strip { padding: 48px 20px; }
+  .culture-intro { display: block; margin-bottom: 24px; }
+  .culture-intro p { margin-top: 14px; }
+  .culture-gallery { grid-template-columns: 1fr 1fr; gap: 10px; }
+  .culture-image-wide { grid-column: 1 / -1; }
+  .culture-image-wide img { height: 230px; }
+  .culture-image-tall img, .culture-image-small img { height: 180px; }
+  .culture-image figcaption { left: 8px; bottom: 8px; padding: 6px 9px; font-size: 10px; }
+}
