@@ -131,9 +131,41 @@ export default function Home() {
               <a className="hero-secondary" href="#participar">Quero participar</a>
             </div>
           </div>
-          <div className="hero-note">
-            <span className="hero-note-label">Uma lembrança que nos inspira</span>
-            “Cuidar de jardins desconhecidos também faz parte da missão.”
+          <div className="hero-visual">
+            <img
+              className="hero-portrait"
+              src="https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=1100&q=85"
+              alt="Grupo de pessoas reunidas em um momento de convivência"
+            />
+            <div className="hero-note">
+              <span className="hero-note-label">Uma lembrança que nos inspira</span>
+              “Cuidar de jardins desconhecidos também faz parte da missão.”
+            </div>
+            <span className="hero-color-shape hero-color-shape-one" aria-hidden="true" />
+            <span className="hero-color-shape hero-color-shape-two" aria-hidden="true" />
+          </div>
+        </div>
+      </section>
+
+      <section className="culture-strip" aria-label="Culturas, pessoas e comunidades">
+        <div className="culture-strip-inner">
+          <div className="culture-intro">
+            <span className="culture-kicker">Muitas culturas. Um só chamado ao cuidado.</span>
+            <p>O mundo é feito de histórias, rostos, línguas e formas diferentes de viver. Cada pessoa importa.</p>
+          </div>
+          <div className="culture-gallery">
+            <figure className="culture-image culture-image-wide">
+              <img src="https://www.guatemala.com/fotos/2022/07/Color-de-los-hilos-de-textiles-mayas-de-Guatemala.jpg" alt="Artesãs maias e tecidos tradicionais coloridos da Guatemala" loading="lazy" />
+              <figcaption>Saberes e culturas</figcaption>
+            </figure>
+            <figure className="culture-image culture-image-tall">
+              <img src="https://images.unsplash.com/photo-1511632765486-a01980e01a18?auto=format&fit=crop&w=900&q=85" alt="Pessoas reunidas em uma atividade comunitária" loading="lazy" />
+              <figcaption>Comunidade e encontro</figcaption>
+            </figure>
+            <figure className="culture-image culture-image-small">
+              <img src="https://images.unsplash.com/photo-1531206715517-5c0ba140b2b8?auto=format&fit=crop&w=900&q=85" alt="Grupo colaborando e compartilhando experiências" loading="lazy" />
+              <figcaption>Serviço e conexão</figcaption>
+            </figure>
           </div>
         </div>
       </section>
