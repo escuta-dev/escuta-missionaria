@@ -158,3 +158,88 @@ a { color: inherit; }
 .attachment-upload input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
 .attachment-upload:has(input:disabled){opacity:.5;cursor:not-allowed}
 @media(max-width:520px){.attachment-list li{align-items:flex-start;flex-direction:column}.attachment-actions{width:100%;justify-content:flex-start}}
+
+
+/* Public institutional homepage */
+.public-topbar { max-width: 1200px; }
+.public-nav { display: flex; align-items: center; gap: 22px; }
+.public-nav .top-link { white-space: nowrap; }
+.public-nav .nav-login { padding: 10px 15px; border: 1px solid #d6e0e5; border-radius: 7px; color: var(--blue-deep); font-weight: 600; }
+.public-hero { padding: 92px 28px 104px; }
+.public-hero-inner { grid-template-columns: 1.15fr .85fr; gap: 72px; }
+.public-hero h1 { max-width: 650px; }
+.hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
+.hero-primary,.hero-secondary { display: inline-flex; align-items: center; justify-content: center; min-height: 46px; padding: 0 20px; border-radius: 7px; text-decoration: none; font-size: 13px; font-weight: 700; }
+.hero-primary { background: #f4e8d8; color: var(--blue-deep); }
+.hero-secondary { border: 1px solid rgba(255,255,255,.48); color: white; }
+.hero-note { max-width: 390px; }
+.hero-note-label { display: block; margin-bottom: 17px; color: #d7c1a5; font: 700 10px/1.4 "DM Sans", Arial, sans-serif; letter-spacing: .16em; text-transform: uppercase; }
+.public-section { padding: 82px 28px; }
+.public-section-inner { max-width: 1104px; margin: 0 auto; }
+.project-section { background: var(--off-white); }
+.project-grid { display: grid; grid-template-columns: .9fr 1.1fr; gap: 80px; align-items: start; }
+.section-eyebrow { color: var(--gold); }
+.public-section h2 { color: var(--blue-deep); font: 600 clamp(30px, 3.5vw, 43px)/1.17 "Playfair Display", Georgia, serif; margin: 16px 0 0; }
+.project-grid h2 { max-width: 470px; }
+.section-copy p { color: var(--muted); font-size: 15px; line-height: 1.9; margin: 0 0 18px; }
+.identity-section { background: #fff; }
+.section-heading { max-width: 700px; }
+.section-heading.centered { text-align: center; margin: 0 auto 42px; }
+.identity-cards { display: grid; grid-template-columns: repeat(3,1fr); gap: 18px; }
+.identity-card { border: 1px solid #e6e8e6; border-radius: 12px; padding: 28px; background: #fff; }
+.identity-number { color: var(--gold); font-size: 11px; font-weight: 700; letter-spacing: .12em; }
+.identity-card h3,.process-step h3 { color: var(--blue-deep); font: 600 24px "Playfair Display", Georgia, serif; margin: 20px 0 12px; }
+.identity-card p,.process-step p { color: var(--muted); font-size: 13px; line-height: 1.8; margin: 0; }
+.process-section { background: #f1f0eb; }
+.process-section .section-heading p { color: var(--muted); font-size: 14px; line-height: 1.7; margin: 17px 0 0; }
+.process-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 25px; margin-top: 42px; }
+.process-step { border-top: 1px solid #c8b49b; padding-top: 20px; }
+.process-step > span { color: var(--gold); font-size: 12px; font-weight: 700; }
+.process-step h3 { margin-top: 14px; }
+.participation-section { background: var(--blue-deep); color: white; }
+.participation-grid { display: grid; grid-template-columns: .9fr 1.1fr; gap: 75px; align-items: start; }
+.participation-section h2 { color: white; max-width: 440px; }
+.participation-section p { color: #d5e0e7; font-size: 14px; line-height: 1.8; max-width: 440px; margin-top: 20px; }
+.participation-actions { border-top: 1px solid rgba(255,255,255,.2); }
+.participation-link { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 20px 0; border-bottom: 1px solid rgba(255,255,255,.2); color: white; text-decoration: none; }
+.participation-link strong,.participation-link small { display: block; }
+.participation-link strong { font-size: 14px; }
+.participation-link small { color: #c3d2dc; font-size: 12px; margin-top: 6px; }
+.participation-link > span:last-child { color: #d9bd99; font-size: 20px; }
+.privacy-section { background: #fff; }
+.privacy-message { display: grid; grid-template-columns: 100px minmax(0,1fr); gap: 35px; max-width: 900px; align-items: start; }
+.privacy-symbol { display: grid; place-items: center; width: 78px; height: 78px; border-radius: 50%; background: #f1f0eb; color: var(--gold); font-size: 32px; }
+.privacy-message h2 { font-size: clamp(28px,3vw,36px); }
+.privacy-message p { color: var(--muted); font-size: 14px; line-height: 1.8; margin: 17px 0; }
+.privacy-message a { color: var(--blue); font-size: 13px; font-weight: 700; text-decoration: none; }
+.registration-section { background: #f1f0eb; padding-top: 76px; }
+.registration-card { max-width: 760px; }
+.public-footer { background: #132f45; color: white; padding: 38px 28px; }
+.public-footer-inner { max-width: 1104px; margin: 0 auto; display: grid; grid-template-columns: 1fr auto; gap: 16px 30px; align-items: center; }
+.footer-brand { color: white; margin: 0; }
+.public-footer p { color: #c6d2da; font-size: 12px; margin: 0; }
+.footer-links { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 22px; padding-top: 17px; border-top: 1px solid rgba(255,255,255,.16); }
+.footer-links a { color: #d9e1e6; font-size: 12px; text-decoration: none; }
+@media (max-width: 850px) {
+  .public-nav { gap: 13px; }
+  .public-nav .top-link { font-size: 12px; }
+  .public-hero-inner { gap: 42px; }
+  .project-grid,.participation-grid { gap: 42px; }
+  .process-grid { grid-template-columns: repeat(2,1fr); }
+}
+@media (max-width: 680px) {
+  .public-topbar { height: auto; min-height: 68px; flex-wrap: wrap; gap: 14px; padding: 15px 18px; }
+  .public-nav { width: 100%; overflow-x: auto; padding-bottom: 2px; gap: 16px; }
+  .public-nav .nav-login { padding: 8px 11px; }
+  .public-hero { padding: 58px 20px 80px; }
+  .public-hero-inner { grid-template-columns: 1fr; gap: 35px; }
+  .public-section { padding: 58px 20px; }
+  .project-grid,.participation-grid { grid-template-columns: 1fr; gap: 28px; }
+  .identity-cards { grid-template-columns: 1fr; }
+  .identity-card { padding: 24px; }
+  .process-grid { grid-template-columns: 1fr; gap: 28px; }
+  .privacy-message { grid-template-columns: 1fr; gap: 22px; }
+  .privacy-symbol { width: 62px; height: 62px; }
+  .public-footer-inner { grid-template-columns: 1fr; }
+  .public-footer p { line-height: 1.6; }
+}
