@@ -331,7 +331,7 @@ export default function Home() {
               <div className="field full">
                 <label htmlFor="ministry_summary">Conte um pouco sobre sua atuação *</label>
                 <textarea id="ministry_summary" name="ministry_summary" required minLength={10} maxLength={5000}
-                  placeholder="Onde atua, com quem caminha e qual é o foco do seu trabalho..." />
+                  placeholder="Conte, de forma geral, o foco do seu trabalho missionário e há quanto tempo atua. Não identifique pessoas, locais sensíveis ou comunidades vulneráveis." />
                 <span className="hint">Não inclua informações que possam colocar pessoas ou comunidades em risco.</span>
               </div>
               <div className="field full">
