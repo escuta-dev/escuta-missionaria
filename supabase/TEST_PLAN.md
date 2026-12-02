@@ -102,3 +102,27 @@ Usar ambiente de homologação separado da produção. Para testes de isolamento
 ## Observação
 
 A aplicação, banco, Edge Functions, CAPTCHA, e-mail, Storage, backups e telas são componentes distintos. A aprovação de um teste não substitui a validação dos demais.
+
+## Revalidação do site institucional — 02/12/2026
+
+### Verificações automatizadas do Preview
+
+- Commit validado: `214cce455e150e7e08edbf5d52115b65e0adb49c` (`Fix homepage participation destinations`).
+- Deploy Preview Vercel: `READY`; resposta HTTP 200 para a página inicial.
+- Página inicial renderizada contém os destinos distintos:
+  - `Sou missionário` → `#solicitar-acesso`.
+  - `Sou igreja ou apoiador` → `#colaborar`.
+  - `Quero conhecer melhor` → `#projeto`.
+- A seção `#colaborar` existe e explica as formas atuais de apoio sem prometer um canal oficial de contato ainda não definido.
+- Rotas verificadas com HTTP 200: `/privacidade`, `/login` e `/definir-acesso`.
+- O fluxo de recuperação no código do login usa `/definir-acesso?mode=recovery`; `/recuperar-senha` não é uma rota implementada e não é o destino do fluxo.
+- Status de integração Vercel para o commit: success.
+
+### Pendências de validação manual
+
+- Conferir visualmente desktop e mobile, incluindo carregamento e adequação das imagens externas.
+- Clicar nos três links de participação e validar rolagem/âncoras no navegador.
+- Testar formulário com dados sintéticos apenas; não enviar dados missionários reais nesta fase.
+- Testar login, recuperação e definição de senha no navegador com contas de teste autorizadas.
+- O Aviso de Privacidade segue explicitamente preliminar. Cadastro público e produção continuam bloqueados até revisão legal/privacidade e definição do responsável e canal oficial.
+
