@@ -1,4 +1,4 @@
-## Estado atual — homologação em 28/11/2026
+## Estado atual — homologação em 02/12/2026
 
 Ambiente Supabase `tadxnadthekahoftsdei`, região São Paulo (`sa-east-1`). Este ambiente contém contas e registros de teste; não deve ser descrito como banco vazio.
 
@@ -42,8 +42,8 @@ Ambiente Supabase `tadxnadthekahoftsdei`, região São Paulo (`sa-east-1`). Este
 - Aviso de Privacidade permanece preliminar.
 - Retenção e descarte de relatórios textuais e dados cadastrais ainda precisam de política aprovada.
 - SMTP próprio, backup/restauração e resposta a incidentes precisam de validação.
-- CI executou com sucesso ESLint, TypeScript (`npx tsc --noEmit`) e build no workflow da PR. O `package-lock.json` ainda precisa ser gerado/versionado para instalação totalmente reproduzível.
-- Produção, domínio e variáveis Production ainda não foram liberados/configurados.
+- `package-lock.json` v3 está versionado; CI executou com sucesso instalação limpa (`npm ci`), ESLint, TypeScript (`npx tsc --noEmit`) e build no workflow da PR. Node.js está alinhado em 22.x entre CI e Vercel.
+- Domínio `escutamissionaria.com.br` e `www.escutamissionaria.com.br` já foram adicionados ao projeto Vercel; DNS no Registro.br ainda está em transição e os registros A/CNAME não foram publicados/verificados. URLs de Auth, SMTP e variáveis Production ainda não foram configuradas; produção continua bloqueada.
 - A proteção de senha vazada via HaveIBeenPwned permanece desativada no plano atual.
 
 ## Preparação do ambiente de teste
