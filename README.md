@@ -18,7 +18,7 @@ Plataforma independente de escuta, acompanhamento, conexão e apoio a missionár
 - GitHub
 - Cloudflare Turnstile para proteção do formulário público
 
-## Estado técnico em 28/11/2026
+## Estado técnico em 02/12/2026
 
 - Ambiente Supabase de homologação em São Paulo (`sa-east-1`).
 - Histórico de migrations reconciliado com 23 versões aplicadas no banco.
@@ -28,8 +28,8 @@ Plataforma independente de escuta, acompanhamento, conexão e apoio a missionár
 - Relatórios privados, com revisão administrativa, complementação e aprovação.
 - Anexos privados em Storage, limite de cinco arquivos por relatório, 10 MB por arquivo e retenção de 24 meses após aprovação, sem descarte automático.
 - Regra de banco e interface impede iniciar/editar relatórios antes do início do trimestre; envio atrasado continua permitido. Metadados de revisão e retenção são protegidos contra alteração pelo missionário.
-- Preview Vercel ativo para homologação; produção ainda não liberada.
-- CI da PR passou em ESLint, TypeScript e build; lockfile npm ainda pendente para instalações reproduzíveis.
+- Preview Vercel ativo para homologação; os domínios `escutamissionaria.com.br` e `www.escutamissionaria.com.br` foram adicionados ao projeto, mas a configuração DNS no Registro.br ainda está pendente. Produção ainda não liberada.
+- `package-lock.json` v3 versionado; CI passou em instalação limpa (`npm ci`), ESLint, TypeScript e build. Node.js alinhado em 22.x entre CI e Vercel.
 - Aviso de Privacidade ainda preliminar. Não cadastrar missionários reais nem abrir participação pública até revisão jurídica/operacional e conclusão dos critérios de liberação.
 
 ## Documentação
