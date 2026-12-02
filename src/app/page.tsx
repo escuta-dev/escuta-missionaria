@@ -257,12 +257,34 @@ export default function Home() {
             <a className="participation-link" href="#solicitar-acesso">
               <span><strong>Sou missionário</strong><small>Solicitar participação na plataforma</small></span><span aria-hidden="true">↗</span>
             </a>
-            <a className="participation-link" href="#contato">
-              <span><strong>Sou igreja ou apoiador</strong><small>Conhecer possibilidades de colaboração</small></span><span aria-hidden="true">↗</span>
+            <a className="participation-link" href="#colaborar">
+              <span><strong>Sou igreja ou apoiador</strong><small>Conhecer formas de caminhar junto</small></span><span aria-hidden="true">↗</span>
             </a>
-            <a className="participation-link" href="#contato">
-              <span><strong>Quero conhecer melhor</strong><small>Entrar em contato com o projeto</small></span><span aria-hidden="true">↗</span>
+            <a className="participation-link" href="#projeto">
+              <span><strong>Quero conhecer melhor</strong><small>Entender a iniciativa e seus princípios</small></span><span aria-hidden="true">↗</span>
             </a>
+          </div>
+        </div>
+      </section>
+
+      <section className="public-section collaboration-section" id="colaborar">
+        <div className="public-section-inner project-grid">
+          <div>
+            <div className="eyebrow section-eyebrow">Igrejas e apoiadores</div>
+            <h2>O cuidado missionário também se fortalece em comunidade.</h2>
+          </div>
+          <div className="section-copy">
+            <p>
+              Igrejas, comunidades e pessoas que desejam apoiar podem ajudar a tornar
+              a iniciativa conhecida, compartilhar a proposta e contribuir para uma
+              cultura de cuidado com missionários.
+            </p>
+            <p>
+              A Escuta Missionária está em fase de desenvolvimento. As formas de
+              colaboração e os canais oficiais de contato serão apresentados quando
+              estiverem definidos.
+            </p>
+            <a className="hero-secondary" href="#projeto">Conhecer o projeto</a>
           </div>
         </div>
       </section>
