@@ -56,8 +56,8 @@ export default function AdminSupportPage(){
   if(s.error||d.error||r.error||h.error){setError("Não foi possível carregar os registros de apoio e revisão.");}else{setEntries(s.data??[]);setDirectEntries(d.data??[]);setReviewEvents(r.data??[]);setStatusEvents(h.data??[]);}
   setLoading(false);
  },[router,missionaryId]);
- /* eslint-enable react-hooks/set-state-in-effect */
  useEffect(()=>{void load();},[load]);
+ /* eslint-enable react-hooks/set-state-in-effect */
  async function submit(e:React.FormEvent){
   e.preventDefault();setError("");setSuccess("");const value=parseAmount(amount);
   
