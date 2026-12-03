@@ -27,8 +27,7 @@ export default function AdminMissionaryHubPage() {
   const [filter, setFilter] = useState("all");
 
   const load = useCallback(async () => {
-    setLoading(true); setError("");
-    const sb = getSupabase() as any;
+    const sb = getSupabase();
     const { data: auth, error: authError } = await sb.auth.getUser();
     if (authError || !auth.user) { router.replace("/login"); return; }
     const { data: profile, error: profileError } = await sb.from("profiles").select("role,account_status").eq("id", auth.user.id).maybeSingle();
