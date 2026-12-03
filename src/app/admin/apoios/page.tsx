@@ -96,9 +96,9 @@ export default function AdminSupportPage(){
  <label>Valor (R$)<input required inputMode="decimal" value={amount} onChange={e=>setAmount(e.target.value)} placeholder="Ex.: 1.200,00" style={field}/></label>
  <label>Origem / identificação do apoio<input value={source} onChange={e=>setSource(e.target.value)} maxLength={180} placeholder="Igreja, campanha ou apoiador (opcional)" style={field}/></label>
  <label>Data<input type="date" required value={supportDate} onFocus={()=>{if(!supportDate)setSupportDate(dateInputValue());}} onChange={e=>setSupportDate(e.target.value)} style={field}/></label>
- <label>Situação<select value={status} onChange={e=>setStatus(e.target.value)} style={field}><option value="confirmed">Confirmado — recurso recebido pela Escuta</option><option value="pledged">Comprometido — ainda não recebido</option></select></label>
+ <label>Situação<select value={status} onChange={e=>setStatus(e.target.value as "confirmed"|"pledged")} style={field}><option value="confirmed">Confirmado — recurso recebido pela Escuta</option><option value="pledged">Comprometido — ainda não recebido</option></select></label>
  <label style={{display:"flex",alignItems:"center",gap:9}}><input type="checkbox" checked={recurring} onChange={e=>setRecurring(e.target.checked)}/> Apoio recorrente</label>
- {recurring&&<label>Periodicidade<select value={interval} onChange={e=>setInterval(e.target.value)} style={field}><option value="monthly">Mensal</option><option value="quarterly">Trimestral</option><option value="annual">Anual</option></select></label>}
+ {recurring&&<label>Periodicidade<select value={interval} onChange={e=>setInterval(e.target.value as "monthly"|"quarterly"|"annual")} style={field}><option value="monthly">Mensal</option><option value="quarterly">Trimestral</option><option value="annual">Anual</option></select></label>}
  <label>Observações<textarea value={description} onChange={e=>setDescription(e.target.value)} maxLength={1000} rows={3} style={field}/></label>
  <button className="submit-button" disabled={saving||people.length===0}>{saving?"Salvando...":"Registrar apoio"}</button>
  </form></section>
