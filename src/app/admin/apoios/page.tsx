@@ -12,12 +12,28 @@ type ReviewEvent={id:string;support_entry_id:string;action:"acknowledged"|"corre
 type StatusEvent={id:string;support_entry_id:string;old_status:string;new_status:string;created_at:string};
 const money=(n:number)=>Number(n).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
 const date=(v:string)=>new Date(v+"T12:00:00").toLocaleDateString("pt-BR");
+const dateInputValue=()=>{const now=new Date();return new Date(now.getTime()-now.getTimezoneOffset()*60000).toISOString().slice(0,10);};
+const parseAmount=(raw:string)=>{
+ const value=raw.trim().replace(/\\s/g,"");
+ if(!value)return NaN;
+ if(value.includes(",")){
+  if((value.match(/,/g)||[]).length!==1)return NaN;
+  const [integer,decimal]=value.split(",");
+  if(decimal.length>2)return NaN;
+  return Number(integer.replace(/\\./g,"")+"."+decimal);
+ }
+ const parts=value.split(".");
+ if(parts.length>1&&parts.slice(1).every(part=>part.length===3)&&parts[0].length<=3)return Number(parts.join(""));
+ const fraction=parts.length>1?parts[parts.length-1]:"";
+ if(parts.length>2||fraction.length>2)return NaN;
+ return Number(value);
+};
 const field:React.CSSProperties={display:"block",width:"100%",marginTop:6,padding:12,border:"1px solid var(--line)",borderRadius:10,background:"var(--surface)",color:"var(--text)",font:"inherit"};
 
 export default function AdminSupportPage(){
  const router=useRouter();const [loading,setLoading]=useState(true),[saving,setSaving]=useState(false),[error,setError]=useState(""),[success,setSuccess]=useState("");
  const [people,setPeople]=useState<{id:string;name:string}[]>([]);const [entries,setEntries]=useState<Entry[]>([]);const [directEntries,setDirectEntries]=useState<Entry[]>([]);const [reviewEvents,setReviewEvents]=useState<ReviewEvent[]>([]);const [statusEvents,setStatusEvents]=useState<StatusEvent[]>([]);const [transitioning,setTransitioning]=useState("");const [reviewNotes,setReviewNotes]=useState<Record<string,string>>({});const [reviewing,setReviewing]=useState("");
- const [missionaryId,setMissionaryId]=useState(""),[amount,setAmount]=useState(""),[source,setSource]=useState(""),[supportDate,setSupportDate]=useState(new Date().toLocaleDateString("en-CA")),[status,setStatus]=useState("confirmed"),[recurring,setRecurring]=useState(false),[interval,setInterval]=useState("monthly"),[description,setDescription]=useState("");
+ const [missionaryId,setMissionaryId]=useState(""),[amount,setAmount]=useState(""),[source,setSource]=useState(""),[supportDate,setSupportDate]=useState(dateInputValue()),[status,setStatus]=useState("confirmed"),[recurring,setRecurring]=useState(false),[interval,setInterval]=useState("monthly"),[description,setDescription]=useState("");
  async function load(){
   setLoading(true);const sb=getSupabase() as any;const {data:auth}=await sb.auth.getUser();
   if(!auth.user){router.replace("/login");return;}
@@ -41,8 +57,8 @@ export default function AdminSupportPage(){
  }
  useEffect(()=>{void load();},[]);
  async function submit(e:React.FormEvent){
-  e.preventDefault();setError("");setSuccess("");const normalizedAmount=amount.trim().includes(",")?amount.trim().replace(/\./g,"").replace(",","."):amount.trim();
-  const value=Number(normalizedAmount);
+  e.preventDefault();setError("");setSuccess("");const value=parseAmount(amount);
+  
   if(!missionaryId){setError("Selecione um missionário.");return;}if(!Number.isFinite(value)||value<=0){setError("Informe um valor maior que zero.");return;}
   setSaving(true);const sb=getSupabase() as any;const {data:auth}=await sb.auth.getUser();
   const {error:ie}=await sb.from("missionary_support_entries").insert({missionary_id:missionaryId,source_kind:"intermediated",entry_status:status,amount:value,source_name:source.trim()||"Escuta Missionária",support_date:supportDate,is_recurring:recurring,recurrence_interval:recurring?interval:null,description:description.trim()||null,recorded_by:auth.user.id});
