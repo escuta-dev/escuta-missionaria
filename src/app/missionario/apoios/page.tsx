@@ -6,6 +6,7 @@ import Link from "next/link";
 import { getSupabase } from "@/lib/supabase";
 
 type Entry = { id:string; amount:number; source_name:string|null; support_date:string; is_recurring:boolean; recurrence_interval:string|null; description:string|null; entry_status:string };
+type ReviewEvent = { id:string; support_entry_id:string; action:"acknowledged"|"correction_requested"; note:string|null; created_at:string };
 const money=(n:number)=>Number(n).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
 const date=(v:string)=>new Date(v+"T12:00:00").toLocaleDateString("pt-BR");
 
@@ -13,7 +14,7 @@ export default function MissionarySupportPage(){
  const router=useRouter();
  const [loading,setLoading]=useState(true),[saving,setSaving]=useState(false),[error,setError]=useState(""),[success,setSuccess]=useState("");
  const [missionaryId,setMissionaryId]=useState("");
- const [entries,setEntries]=useState<Entry[]>([]);
+ const [entries,setEntries]=useState<Entry[]>([]); const [reviewEvents,setReviewEvents]=useState<ReviewEvent[]>([]);
  const [amount,setAmount]=useState(""),[source,setSource]=useState(""),[supportDate,setSupportDate]=useState(new Date().toLocaleDateString("en-CA")),[recurring,setRecurring]=useState(false),[interval,setInterval]=useState("monthly"),[description,setDescription]=useState("");
 
  async function load(){
@@ -25,7 +26,7 @@ export default function MissionarySupportPage(){
   if(me||!m){setError("Não foi possível localizar seu cadastro missionário.");setLoading(false);return;}
   setMissionaryId(m.id);
   const {data:s,error:se}=await sb.from("missionary_support_entries").select("id,amount,source_name,support_date,is_recurring,recurrence_interval,description,entry_status").eq("missionary_id",m.id).eq("source_kind","declared_direct").order("support_date",{ascending:false});
-  if(se){setError("Não foi possível carregar suas declarações.");}else setEntries(s??[]);
+  if(se){setError("Não foi possível carregar suas declarações.");}else{setEntries(s??[]);const {data:r,error:re}=await sb.from("missionary_support_review_events").select("id,support_entry_id,action,note,created_at").order("created_at",{ascending:false});if(re){setError("Não foi possível carregar as observações da administração.");}else setReviewEvents(r??[]);}
   setLoading(false);
  }
  useEffect(()=>{void load();},[]);
@@ -55,7 +56,7 @@ export default function MissionarySupportPage(){
  <label>Observações<textarea value={description} onChange={e=>setDescription(e.target.value)} maxLength={1000} rows={3} placeholder="Opcional; não inclua dados sensíveis de pessoas ou comunidades." style={field}/></label>
  <p className="privacy-note">Ao registrar, você declara o recebimento. A administração não está confirmando a transação bancária.</p><button className="submit-button" disabled={saving}>{saving?"Salvando...":"Registrar declaração"}</button>
  </form></section>
- <section className="request-card"><h2 style={{marginTop:0}}>Histórico de declarações</h2>{entries.length===0?<p className="privacy-note">Você ainda não registrou recebimentos diretos.</p>:<div style={{display:"grid",gap:10}}>{entries.map(x=><article key={x.id} style={{borderTop:"1px solid var(--line)",paddingTop:12,display:"flex",justifyContent:"space-between",gap:12,flexWrap:"wrap"}}><div><strong>{money(x.amount)}</strong><div className="privacy-note">{date(x.support_date)} · {x.source_name||"Origem não informada"} · {x.is_recurring?"Recorrente":"Pontual"}</div>{x.description&&<p>{x.description}</p>}</div><span className="report-status">Declarado</span></article>)}</div>}</section></>}
+ <section className="request-card"><h2 style={{marginTop:0}}>Histórico de declarações</h2>{entries.length===0?<p className="privacy-note">Você ainda não registrou recebimentos diretos.</p>:<div style={{display:"grid",gap:10}}>{entries.map(x=><article key={x.id} style={{borderTop:"1px solid var(--line)",paddingTop:12,display:"flex",justifyContent:"space-between",gap:12,flexWrap:"wrap"}}><div><strong>{money(x.amount)}</strong><div className="privacy-note">{date(x.support_date)} · {x.source_name||"Origem não informada"} · {x.is_recurring?"Recorrente":"Pontual"}</div>{x.description&&<p>{x.description}</p>}{(()=>{const latest=reviewEvents.find(event=>event.support_entry_id===x.id);return latest?<p className="privacy-note"><strong>{latest.action==="acknowledged"?"Revisado pela administração":"Correção solicitada pela administração"}</strong>{latest.note?` · ${latest.note}`:""} · {date(latest.created_at.slice(0,10))}</p>:<p className="privacy-note">Aguardando revisão administrativa.</p>;})()}</div><span className="report-status">Declarado</span></article>)}</div>}</section></>}
  </section></main>;
 }
 const field:React.CSSProperties={display:"block",width:"100%",marginTop:6,padding:12,border:"1px solid var(--line)",borderRadius:10,background:"var(--surface)",color:"var(--text)",font:"inherit"};
