@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { getSupabase } from "@/lib/supabase";
@@ -34,8 +34,8 @@ export default function AdminSupportPage(){
  const router=useRouter();const [loading,setLoading]=useState(true),[saving,setSaving]=useState(false),[error,setError]=useState(""),[success,setSuccess]=useState("");
  const [people,setPeople]=useState<{id:string;name:string}[]>([]);const [entries,setEntries]=useState<Entry[]>([]);const [directEntries,setDirectEntries]=useState<Entry[]>([]);const [reviewEvents,setReviewEvents]=useState<ReviewEvent[]>([]);const [statusEvents,setStatusEvents]=useState<StatusEvent[]>([]);const [transitioning,setTransitioning]=useState("");const [reviewNotes,setReviewNotes]=useState<Record<string,string>>({});const [reviewing,setReviewing]=useState("");
  const [missionaryId,setMissionaryId]=useState(""),[amount,setAmount]=useState(""),[source,setSource]=useState(""),[supportDate,setSupportDate]=useState(""),[status,setStatus]=useState("confirmed"),[recurring,setRecurring]=useState(false),[interval,setInterval]=useState("monthly"),[description,setDescription]=useState("");
- async function load(){
-  setLoading(true);const sb=getSupabase() as any;const {data:auth}=await sb.auth.getUser();
+ const load=useCallback(async()=>{
+  const sb=getSupabase();const {data:auth}=await sb.auth.getUser();
   if(!auth.user){router.replace("/login");return;}
   const {data:p,error:pe}=await sb.from("profiles").select("role,account_status").eq("id",auth.user.id).maybeSingle();
   if(pe||p?.role!=="admin"||p.account_status!=="active"){setError("Área restrita a administradores ativos.");setLoading(false);return;}
@@ -60,14 +60,14 @@ export default function AdminSupportPage(){
   e.preventDefault();setError("");setSuccess("");const value=parseAmount(amount);
   
   if(!missionaryId){setError("Selecione um missionário.");return;}if(!Number.isFinite(value)||value<=0){setError("Informe um valor maior que zero.");return;}
-  setSaving(true);const sb=getSupabase() as any;const {data:auth}=await sb.auth.getUser();
+  setSaving(true);const sb=getSupabase();const {data:auth}=await sb.auth.getUser();
   const {error:ie}=await sb.from("missionary_support_entries").insert({missionary_id:missionaryId,source_kind:"intermediated",entry_status:status,amount:value,source_name:source.trim()||"Escuta Missionária",support_date:supportDate,is_recurring:recurring,recurrence_interval:recurring?interval:null,description:description.trim()||null,recorded_by:auth.user.id});
   if(ie){setError("Não foi possível registrar o apoio. Verifique os dados e tente novamente.");}else{setAmount("");setSource("");setDescription("");setRecurring(false);setSuccess("Apoio intermediado registrado.");await load();}
   setSaving(false);
  }
  async function confirmPledged(entry:Entry){
   setError("");setSuccess("");setTransitioning(entry.id);
-  const sb=getSupabase() as any;
+  const sb=getSupabase();
   const {data,error:ue}=await sb.from("missionary_support_entries").update({entry_status:"confirmed"}).eq("id",entry.id).eq("entry_status","pledged").select("id");
   if(ue){setError("Não foi possível confirmar este apoio. Verifique se ele ainda está comprometido.");}
   else if(!data?.length){setError("Este apoio já foi atualizado ou não está mais comprometido.");}
@@ -78,7 +78,7 @@ export default function AdminSupportPage(){
   setError("");setSuccess("");
   const note=(reviewNotes[entry.id]??"").trim();
   if(action==="correction_requested"&&!note){setError("Informe o que precisa ser corrigido antes de solicitar a complementação.");return;}
-  setReviewing(entry.id);const sb=getSupabase() as any;const {data:auth}=await sb.auth.getUser();
+  setReviewing(entry.id);const sb=getSupabase();const {data:auth}=await sb.auth.getUser();
   const {error:re}=await sb.from("missionary_support_review_events").insert({support_entry_id:entry.id,action,note:note||null,recorded_by:auth.user.id});
   if(re){setError("Não foi possível registrar a revisão. Tente novamente.");}
   else{setReviewNotes(current=>({...current,[entry.id]:""}));setSuccess(action==="acknowledged"?"Declaração marcada como revisada.":"Solicitação de correção registrada e ficará visível ao missionário.");await load();}
