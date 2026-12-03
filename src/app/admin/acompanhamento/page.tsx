@@ -59,9 +59,8 @@ export default function AdminMissionaryHubPage() {
     setConnections((c.data ?? []) as Connection[]);
     setLoading(false);
   }, [router]);
-  /* eslint-enable react-hooks/set-state-in-effect */
-
   useEffect(() => { void load(); }, [load]);
+  /* eslint-enable react-hooks/set-state-in-effect */
 
   const filtered = useMemo(() => rows.filter(row => {
     const q = query.trim().toLocaleLowerCase("pt-BR");
