@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { getSupabase } from "@/lib/supabase";
@@ -33,8 +33,8 @@ export default function MissionarySupportPage(){
  const [entries,setEntries]=useState<Entry[]>([]); const [reviewEvents,setReviewEvents]=useState<ReviewEvent[]>([]);
  const [amount,setAmount]=useState(""),[source,setSource]=useState(""),[supportDate,setSupportDate]=useState(""),[recurring,setRecurring]=useState(false),[interval,setInterval]=useState("monthly"),[description,setDescription]=useState("");
 
- async function load(){
-  const sb=getSupabase() as any; const {data:auth}=await sb.auth.getUser();
+ const load=useCallback(async()=>{
+  const sb=getSupabase(); const {data:auth}=await sb.auth.getUser();
   if(!auth.user){router.replace("/login");return;}
   const {data:profile,error:pe}=await sb.from("profiles").select("role,account_status").eq("id",auth.user.id).maybeSingle();
   if(pe||profile?.role!=="missionary"||profile.account_status!=="active"){setError("Área exclusiva para missionários com acesso ativo.");setLoading(false);return;}
@@ -44,8 +44,8 @@ export default function MissionarySupportPage(){
   const {data:s,error:se}=await sb.from("missionary_support_entries").select("id,amount,source_name,support_date,is_recurring,recurrence_interval,description,entry_status").eq("missionary_id",m.id).eq("source_kind","declared_direct").order("support_date",{ascending:false});
   if(se){setError("Não foi possível carregar suas declarações.");}else{setEntries(s??[]);const {data:r,error:re}=await sb.from("missionary_support_review_events").select("id,support_entry_id,action,note,created_at").order("created_at",{ascending:false});if(re){setError("Não foi possível carregar as observações da administração.");}else setReviewEvents(r??[]);}
   setLoading(false);
- }
- useEffect(()=>{setSupportDate(dateInputValue());void load();},[]);
+ },[router]);
+ useEffect(()=>{void load();},[load]);
  async function submit(e:React.FormEvent){
   e.preventDefault();setError("");setSuccess("");
   const value=parseAmount(amount);
@@ -53,7 +53,7 @@ export default function MissionarySupportPage(){
   if(!Number.isFinite(value)||value<=0){setError("Informe um valor maior que zero.");return;}
   if(recurring&&!interval){setError("Selecione a periodicidade.");return;}
   setSaving(true);
-  const sb=getSupabase() as any;const {data:auth}=await sb.auth.getUser();
+  const sb=getSupabase();const {data:auth}=await sb.auth.getUser();
   const {error:insertError}=await sb.from("missionary_support_entries").insert({missionary_id:missionaryId,source_kind:"declared_direct",entry_status:"reported",amount:value,source_name:source.trim()||null,support_date:supportDate,is_recurring:recurring,recurrence_interval:recurring?interval:null,description:description.trim()||null,recorded_by:auth.user.id});
   if(insertError){setError("Não foi possível salvar a declaração. Revise os campos e tente novamente.");}else{setAmount("");setSource("");setDescription("");setRecurring(false);setSuccess("Recebimento declarado registrado.");await load();}
   setSaving(false);
@@ -66,7 +66,7 @@ export default function MissionarySupportPage(){
  {loading?<p>Carregando seus registros...</p>:<><section className="request-card" style={{marginBottom:20}}><h2 style={{marginTop:0}}>Declarar recebimento direto</h2><form onSubmit={submit} style={{display:"grid",gap:14}}>
  <label>Valor recebido (R$)<input required inputMode="decimal" value={amount} onChange={e=>setAmount(e.target.value)} placeholder="Ex.: 850,00" style={field}/></label>
  <label>Origem do apoio (igreja, pessoa ou organização)<input value={source} onChange={e=>setSource(e.target.value)} maxLength={180} placeholder="Opcional" style={field}/></label>
- <label>Data do recebimento<input type="date" required value={supportDate} onChange={e=>setSupportDate(e.target.value)} style={field}/></label>
+ <label>Data do recebimento<input type="date" required value={supportDate} onFocus={()=>{if(!supportDate)setSupportDate(dateInputValue());}} onChange={e=>setSupportDate(e.target.value)} style={field}/></label>
  <label style={{display:"flex",alignItems:"center",gap:9}}><input type="checkbox" checked={recurring} onChange={e=>setRecurring(e.target.checked)}/> Apoio recorrente</label>
  {recurring&&<label>Periodicidade<select value={interval} onChange={e=>setInterval(e.target.value)} style={field}><option value="monthly">Mensal</option><option value="quarterly">Trimestral</option><option value="annual">Anual</option></select></label>}
  <label>Observações<textarea value={description} onChange={e=>setDescription(e.target.value)} maxLength={1000} rows={3} placeholder="Opcional; não inclua dados sensíveis de pessoas ou comunidades." style={field}/></label>
