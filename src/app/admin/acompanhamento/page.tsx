@@ -26,6 +26,7 @@ export default function AdminMissionaryHubPage() {
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState("all");
 
+  /* eslint-disable react-hooks/set-state-in-effect -- the effect starts an async auth/data loader; state updates are response-driven. */
   const load = useCallback(async () => {
     const sb = getSupabase();
     const { data: auth, error: authError } = await sb.auth.getUser();
@@ -58,6 +59,7 @@ export default function AdminMissionaryHubPage() {
     setConnections((c.data ?? []) as Connection[]);
     setLoading(false);
   }, [router]);
+  /* eslint-enable react-hooks/set-state-in-effect */
 
   useEffect(() => { void load(); }, [load]);
 
