@@ -34,6 +34,7 @@ export default function AdminSupportPage(){
  const router=useRouter();const [loading,setLoading]=useState(true),[saving,setSaving]=useState(false),[error,setError]=useState(""),[success,setSuccess]=useState("");
  const [people,setPeople]=useState<{id:string;name:string}[]>([]);const [entries,setEntries]=useState<Entry[]>([]);const [directEntries,setDirectEntries]=useState<Entry[]>([]);const [reviewEvents,setReviewEvents]=useState<ReviewEvent[]>([]);const [statusEvents,setStatusEvents]=useState<StatusEvent[]>([]);const [transitioning,setTransitioning]=useState("");const [reviewNotes,setReviewNotes]=useState<Record<string,string>>({});const [reviewing,setReviewing]=useState("");
  const [missionaryId,setMissionaryId]=useState(""),[amount,setAmount]=useState(""),[source,setSource]=useState(""),[supportDate,setSupportDate]=useState(""),[status,setStatus]=useState<"confirmed"|"pledged">("confirmed"),[recurring,setRecurring]=useState(false),[interval,setInterval]=useState<"monthly"|"quarterly"|"annual">("monthly"),[description,setDescription]=useState("");
+ /* eslint-disable react-hooks/set-state-in-effect -- this callback fetches remote records and updates loading/data state asynchronously. */
  const load=useCallback(async()=>{
   const sb=getSupabase();const {data:auth}=await sb.auth.getUser();
   if(!auth.user){router.replace("/login");return;}
@@ -54,7 +55,9 @@ export default function AdminSupportPage(){
   ]);
   if(s.error||d.error||r.error||h.error){setError("Não foi possível carregar os registros de apoio e revisão.");}else{setEntries(s.data??[]);setDirectEntries(d.data??[]);setReviewEvents(r.data??[]);setStatusEvents(h.data??[]);}
   setLoading(false);
- },[router,missionaryId]);useEffect(()=>{void load();},[load]);
+ },[router,missionaryId]);
+ /* eslint-enable react-hooks/set-state-in-effect */
+ useEffect(()=>{void load();},[load]);
  async function submit(e:React.FormEvent){
   e.preventDefault();setError("");setSuccess("");const value=parseAmount(amount);
   
