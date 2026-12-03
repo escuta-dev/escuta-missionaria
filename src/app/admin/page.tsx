@@ -99,8 +99,9 @@ export default function AdminPage() {
         <div className="eyebrow" style={{ color: "var(--gold)" }}>Administração</div>
         <h1>Solicitações de participação</h1>
         <p className="admin-lead">Analise os pedidos recebidos. O convite só é enviado após sua aprovação.</p>
-        <div className="request-actions" style={{marginBottom: "22px"}}>
-          <Link className="submit-button" href="/admin/relatorios" style={{display:"inline-block",width:"auto",textDecoration:"none"}}>Acessar relatórios trimestrais</Link>
+        <div className="request-actions" style={{marginBottom: "22px", flexWrap:"wrap"}}>
+          <Link className="submit-button" href="/admin/acompanhamento" style={{display:"inline-block",width:"auto",textDecoration:"none"}}>Central de Acompanhamento</Link>
+          <Link className="text-button" href="/admin/relatorios">Acessar relatórios trimestrais</Link>
         </div>
         {notice && <div role="status" className="notice success">{notice}</div>}
         {error && <div role="alert" className="notice error">{error}</div>}
