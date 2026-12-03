@@ -686,7 +686,6 @@ export type Database = {
           },
         ]
       }
-    }
       missionary_support_entries: {
         Row: {
           amount: number
@@ -893,6 +892,8 @@ export type Database = {
           },
         ]
       }
+
+    }
     Views: {
       [_ in never]: never
     }
