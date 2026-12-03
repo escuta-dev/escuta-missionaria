@@ -31,7 +31,7 @@ export default function MissionarySupportPage(){
  const [loading,setLoading]=useState(true),[saving,setSaving]=useState(false),[error,setError]=useState(""),[success,setSuccess]=useState("");
  const [missionaryId,setMissionaryId]=useState("");
  const [entries,setEntries]=useState<Entry[]>([]); const [reviewEvents,setReviewEvents]=useState<ReviewEvent[]>([]);
- const [amount,setAmount]=useState(""),[source,setSource]=useState(""),[supportDate,setSupportDate]=useState(""),[recurring,setRecurring]=useState(false),[interval,setInterval]=useState("monthly"),[description,setDescription]=useState("");
+ const [amount,setAmount]=useState(""),[source,setSource]=useState(""),[supportDate,setSupportDate]=useState(""),[recurring,setRecurring]=useState(false),[interval,setInterval]=useState<"monthly"|"quarterly"|"annual">("monthly"),[description,setDescription]=useState("");
 
  const load=useCallback(async()=>{
   const sb=getSupabase(); const {data:auth}=await sb.auth.getUser();
@@ -53,6 +53,7 @@ export default function MissionarySupportPage(){
   if(recurring&&!interval){setError("Selecione a periodicidade.");return;}
   setSaving(true);
   const sb=getSupabase();const {data:auth}=await sb.auth.getUser();
+  if(!auth.user){setError("Sua sessão expirou. Entre novamente.");setSaving(false);router.replace("/login");return;}
   const {error:insertError}=await sb.from("missionary_support_entries").insert({missionary_id:missionaryId,source_kind:"declared_direct",entry_status:"reported",amount:value,source_name:source.trim()||null,support_date:supportDate,is_recurring:recurring,recurrence_interval:recurring?interval:null,description:description.trim()||null,recorded_by:auth.user.id});
   if(insertError){setError("Não foi possível salvar a declaração. Revise os campos e tente novamente.");}else{setAmount("");setSource("");setDescription("");setRecurring(false);setSuccess("Recebimento declarado registrado.");await load();}
   setSaving(false);
