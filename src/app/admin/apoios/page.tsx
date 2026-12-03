@@ -34,7 +34,8 @@ export default function AdminSupportPage(){
  }
  useEffect(()=>{void load();},[]);
  async function submit(e:React.FormEvent){
-  e.preventDefault();setError("");setSuccess("");const value=Number(amount.replace(",","."));
+  e.preventDefault();setError("");setSuccess("");const normalizedAmount=amount.trim().includes(",")?amount.trim().replace(/\./g,"").replace(",","."):amount.trim();
+  const value=Number(normalizedAmount);
   if(!missionaryId){setError("Selecione um missionário.");return;}if(!Number.isFinite(value)||value<=0){setError("Informe um valor maior que zero.");return;}
   setSaving(true);const sb=getSupabase() as any;const {data:auth}=await sb.auth.getUser();
   const {error:ie}=await sb.from("missionary_support_entries").insert({missionary_id:missionaryId,source_kind:"intermediated",entry_status:status,amount:value,source_name:source.trim()||"Escuta Missionária",support_date:supportDate,is_recurring:recurring,recurrence_interval:recurring?interval:null,description:description.trim()||null,recorded_by:auth.user.id});
