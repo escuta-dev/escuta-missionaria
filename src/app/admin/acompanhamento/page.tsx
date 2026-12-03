@@ -93,6 +93,7 @@ export default function AdminMissionaryHubPage() {
       <div className="request-actions" style={{marginBottom:24,flexWrap:"wrap"}}>
         <Link className="text-button" href="/admin">Voltar à administração</Link>
         <Link className="submit-button" href="/admin/relatorios" style={{display:"inline-block",width:"auto",textDecoration:"none"}}>Analisar relatórios trimestrais</Link>
+        <Link className="submit-button" href="/admin/apoios" style={{display:"inline-block",width:"auto",textDecoration:"none"}}>Registrar apoio intermediado</Link>
       </div>
       {error && <div role="alert" className="notice error">{error}</div>}
       {loading ? <p>Carregando acompanhamento...</p> : <>
