@@ -33,7 +33,7 @@ const field:React.CSSProperties={display:"block",width:"100%",marginTop:6,paddin
 export default function AdminSupportPage(){
  const router=useRouter();const [loading,setLoading]=useState(true),[saving,setSaving]=useState(false),[error,setError]=useState(""),[success,setSuccess]=useState("");
  const [people,setPeople]=useState<{id:string;name:string}[]>([]);const [entries,setEntries]=useState<Entry[]>([]);const [directEntries,setDirectEntries]=useState<Entry[]>([]);const [reviewEvents,setReviewEvents]=useState<ReviewEvent[]>([]);const [statusEvents,setStatusEvents]=useState<StatusEvent[]>([]);const [transitioning,setTransitioning]=useState("");const [reviewNotes,setReviewNotes]=useState<Record<string,string>>({});const [reviewing,setReviewing]=useState("");
- const [missionaryId,setMissionaryId]=useState(""),[amount,setAmount]=useState(""),[source,setSource]=useState(""),[supportDate,setSupportDate]=useState(dateInputValue()),[status,setStatus]=useState("confirmed"),[recurring,setRecurring]=useState(false),[interval,setInterval]=useState("monthly"),[description,setDescription]=useState("");
+ const [missionaryId,setMissionaryId]=useState(""),[amount,setAmount]=useState(""),[source,setSource]=useState(""),[supportDate,setSupportDate]=useState(""),[status,setStatus]=useState("confirmed"),[recurring,setRecurring]=useState(false),[interval,setInterval]=useState("monthly"),[description,setDescription]=useState("");
  async function load(){
   setLoading(true);const sb=getSupabase() as any;const {data:auth}=await sb.auth.getUser();
   if(!auth.user){router.replace("/login");return;}
@@ -55,7 +55,7 @@ export default function AdminSupportPage(){
   if(s.error||d.error||r.error||h.error){setError("Não foi possível carregar os registros de apoio e revisão.");}else{setEntries(s.data??[]);setDirectEntries(d.data??[]);setReviewEvents(r.data??[]);setStatusEvents(h.data??[]);}
   setLoading(false);
  }
- useEffect(()=>{void load();},[]);
+ useEffect(()=>{setSupportDate(dateInputValue());void load();},[]);
  async function submit(e:React.FormEvent){
   e.preventDefault();setError("");setSuccess("");const value=parseAmount(amount);
   
