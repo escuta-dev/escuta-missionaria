@@ -21,10 +21,15 @@ declare global {
 type Notice = { kind: "success" | "error"; text: string } | null;
 
 export default function Home() {
+  const [conceptTwo, setConceptTwo] = useState(false);
   const [captchaToken, setCaptchaToken] = useState("");
   const [notice, setNotice] = useState<Notice>(null);
   const [loading, setLoading] = useState(false);
   const widgetId = useRef<string | null>(null);
+
+  useEffect(() => {
+    setConceptTwo(new URLSearchParams(window.location.search).get("visual") === "2");
+  }, []);
 
   useEffect(() => {
     const siteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
@@ -102,7 +107,7 @@ export default function Home() {
   }
 
   return (
-    <main className="page-shell">
+    <main className={`page-shell${conceptTwo ? " concept-two" : ""}`}>
       <header className="topbar public-topbar">
         <a className="brand" href="#inicio" aria-label="Escuta Missionária - início">
           <span className="brand-mark">E</span>
@@ -113,6 +118,7 @@ export default function Home() {
           <a className="top-link" href="#como-funciona">Como funciona</a>
           <a className="top-link" href="#participar">Participar</a>
           <a className="top-link nav-login" href="/login">Área restrita</a>
+          <a className="top-link concept-switch" href={conceptTwo ? "/?visual=1" : "/?visual=2"}>{conceptTwo ? "Ver conceito 1" : "Ver conceito 2"}</a>
         </nav>
       </header>
 
