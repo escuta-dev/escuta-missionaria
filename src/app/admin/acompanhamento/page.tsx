@@ -96,14 +96,17 @@ export default function AdminMissionaryHubPage() {
       </div>
       {error && <div role="alert" className="notice error">{error}</div>}
       {loading ? <p>Carregando acompanhamento...</p> : <>
-        <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(190px,1fr))",gap:12,marginBottom:24}}>
+        <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(190px,1fr))",gap:14,marginBottom:28}}>
           {[
-            ["Missionários cadastrados",String(totals.missionaries)],
-            ["Atualizações que pedem atenção",String(totals.pending)],
-            ["Apoio direto declarado",money(totals.declared)],
-            ["Apoio intermediado confirmado",money(totals.intermediated)],
-            ["Conexões em andamento",String(totals.connections)]
-          ].map(([label,value])=><article key={label} className="request-card" style={{padding:18,margin:0}}><div className="eyebrow">{label}</div><div style={{fontSize:26,fontWeight:700,marginTop:8,overflowWrap:"anywhere"}}>{value}</div></article>)}
+            {label:"Missionários cadastrados",value:String(totals.missionaries),tone:{background:"#edf3e9",border:"#78936a",label:"#526b48",value:"#304b2d"}},
+            {label:"Atualizações que pedem atenção",value:String(totals.pending),tone:{background:"#fbf1df",border:"#c99a4d",label:"#896326",value:"#684719"}},
+            {label:"Apoio direto declarado",value:money(totals.declared),tone:{background:"#f8e9e2",border:"#c77b5c",label:"#98563e",value:"#713d2d"}},
+            {label:"Apoio intermediado confirmado",value:money(totals.intermediated),tone:{background:"#e8f1ed",border:"#6c9b88",label:"#477462",value:"#2d5948"}},
+            {label:"Conexões em andamento",value:String(totals.connections),tone:{background:"#eeeaf3",border:"#9380a9",label:"#716084",value:"#4e405f"}}
+          ].map(({label,value,tone})=><article key={label} className="request-card" style={{padding:"18px 18px 17px",margin:0,background:tone.background,border:"1px solid "+tone.border,borderTop:"4px solid "+tone.border,borderRadius:14,boxShadow:"0 3px 12px rgba(55,45,35,.045)"}}>
+            <div style={{fontSize:11,fontWeight:750,lineHeight:1.45,letterSpacing:".075em",textTransform:"uppercase",color:tone.label,minHeight:34}}>{label}</div>
+            <div style={{fontSize:28,fontWeight:750,lineHeight:1.2,letterSpacing:"-.035em",marginTop:10,overflowWrap:"anywhere",color:tone.value,fontVariantNumeric:"tabular-nums"}}>{value}</div>
+          </article>)}
         </div>
         <section className="request-card" style={{marginBottom:20}}>
           <h2 style={{marginTop:0}}>Missionários</h2>
