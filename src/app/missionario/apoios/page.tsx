@@ -46,8 +46,8 @@ export default function MissionarySupportPage(){
   if(se){setError("Não foi possível carregar suas declarações.");}else{setEntries(s??[]);const {data:r,error:re}=await sb.from("missionary_support_review_events").select("id,support_entry_id,action,note,created_at").order("created_at",{ascending:false});if(re){setError("Não foi possível carregar as observações da administração.");}else setReviewEvents(r??[]);}
   setLoading(false);
  },[router]);
- /* eslint-enable react-hooks/set-state-in-effect */
  useEffect(()=>{void load();},[load]);
+ /* eslint-enable react-hooks/set-state-in-effect */
  async function submit(e:React.FormEvent){
   e.preventDefault();setError("");setSuccess("");
   const value=parseAmount(amount);
