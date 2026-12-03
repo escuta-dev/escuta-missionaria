@@ -14,13 +14,13 @@ const money=(n:number)=>Number(n).toLocaleString("pt-BR",{style:"currency",curre
 const date=(v:string)=>new Date(v+"T12:00:00").toLocaleDateString("pt-BR");
 const dateInputValue=()=>{const now=new Date();return new Date(now.getTime()-now.getTimezoneOffset()*60000).toISOString().slice(0,10);};
 const parseAmount=(raw:string)=>{
- const value=raw.trim().replace(/\\s/g,"");
+ const value=raw.trim().replace(/\s/g,"");
  if(!value)return NaN;
  if(value.includes(",")){
   if((value.match(/,/g)||[]).length!==1)return NaN;
   const [integer,decimal]=value.split(",");
   if(decimal.length>2)return NaN;
-  return Number(integer.replace(/\\./g,"")+"."+decimal);
+  return Number(integer.replace(/\./g,"")+"."+decimal);
  }
  const parts=value.split(".");
  if(parts.length>1&&parts.slice(1).every(part=>part.length===3)&&parts[0].length<=3)return Number(parts.join(""));
