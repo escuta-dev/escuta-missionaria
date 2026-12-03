@@ -22,13 +22,16 @@ type Notice = { kind: "success" | "error"; text: string } | null;
 
 export default function Home() {
   const [conceptTwo, setConceptTwo] = useState(false);
+  const [conceptThree, setConceptThree] = useState(false);
   const [captchaToken, setCaptchaToken] = useState("");
   const [notice, setNotice] = useState<Notice>(null);
   const [loading, setLoading] = useState(false);
   const widgetId = useRef<string | null>(null);
 
   useEffect(() => {
-    setConceptTwo(new URLSearchParams(window.location.search).get("visual") === "2");
+    const visual = new URLSearchParams(window.location.search).get("visual");
+    setConceptTwo(visual === "2");
+    setConceptThree(visual === "3");
   }, []);
 
   useEffect(() => {
@@ -107,7 +110,7 @@ export default function Home() {
   }
 
   return (
-    <main className={`page-shell${conceptTwo ? " concept-two" : ""}`}>
+    <main className={`page-shell${conceptTwo ? " concept-two" : ""}${conceptThree ? " concept-three" : ""}`}>
       <header className="topbar public-topbar">
         <a className="brand" href="#inicio" aria-label="Escuta Missionária - início">
           <span className="brand-mark">E</span>
@@ -118,7 +121,7 @@ export default function Home() {
           <a className="top-link" href="#como-funciona">Como funciona</a>
           <a className="top-link" href="#participar">Participar</a>
           <a className="top-link nav-login" href="/login">Área restrita</a>
-          <a className="top-link concept-switch" href={conceptTwo ? "/?visual=1" : "/?visual=2"}>{conceptTwo ? "Ver conceito 1" : "Ver conceito 2"}</a>
+          <a className="top-link concept-switch" href={conceptThree ? "/?visual=1" : conceptTwo ? "/?visual=3" : "/?visual=2"}>{conceptThree ? "Ver conceito 1" : conceptTwo ? "Ver conceito 3" : "Ver conceito 2"}</a>
         </nav>
       </header>
 
