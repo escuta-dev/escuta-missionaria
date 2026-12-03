@@ -31,7 +31,7 @@ export default function MissionarySupportPage(){
  const [loading,setLoading]=useState(true),[saving,setSaving]=useState(false),[error,setError]=useState(""),[success,setSuccess]=useState("");
  const [missionaryId,setMissionaryId]=useState("");
  const [entries,setEntries]=useState<Entry[]>([]); const [reviewEvents,setReviewEvents]=useState<ReviewEvent[]>([]);
- const [amount,setAmount]=useState(""),[source,setSource]=useState(""),[supportDate,setSupportDate]=useState(dateInputValue()),[recurring,setRecurring]=useState(false),[interval,setInterval]=useState("monthly"),[description,setDescription]=useState("");
+ const [amount,setAmount]=useState(""),[source,setSource]=useState(""),[supportDate,setSupportDate]=useState(""),[recurring,setRecurring]=useState(false),[interval,setInterval]=useState("monthly"),[description,setDescription]=useState("");
 
  async function load(){
   const sb=getSupabase() as any; const {data:auth}=await sb.auth.getUser();
@@ -45,7 +45,7 @@ export default function MissionarySupportPage(){
   if(se){setError("Não foi possível carregar suas declarações.");}else{setEntries(s??[]);const {data:r,error:re}=await sb.from("missionary_support_review_events").select("id,support_entry_id,action,note,created_at").order("created_at",{ascending:false});if(re){setError("Não foi possível carregar as observações da administração.");}else setReviewEvents(r??[]);}
   setLoading(false);
  }
- useEffect(()=>{void load();},[]);
+ useEffect(()=>{setSupportDate(dateInputValue());void load();},[]);
  async function submit(e:React.FormEvent){
   e.preventDefault();setError("");setSuccess("");
   const value=parseAmount(amount);
