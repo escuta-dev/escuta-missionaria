@@ -31,7 +31,8 @@ export default function MissionarySupportPage(){
  useEffect(()=>{void load();},[]);
  async function submit(e:React.FormEvent){
   e.preventDefault();setError("");setSuccess("");
-  const value=Number(amount.replace(",","."));
+  const normalizedAmount=amount.trim().includes(",")?amount.trim().replace(/\./g,"").replace(",","."):amount.trim();
+  const value=Number(normalizedAmount);
   if(!Number.isFinite(value)||value<=0){setError("Informe um valor maior que zero.");return;}
   if(recurring&&!interval){setError("Selecione a periodicidade.");return;}
   setSaving(true);
