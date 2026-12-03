@@ -54,8 +54,7 @@ export default function AdminSupportPage(){
   ]);
   if(s.error||d.error||r.error||h.error){setError("Não foi possível carregar os registros de apoio e revisão.");}else{setEntries(s.data??[]);setDirectEntries(d.data??[]);setReviewEvents(r.data??[]);setStatusEvents(h.data??[]);}
   setLoading(false);
- }
- useEffect(()=>{setSupportDate(dateInputValue());void load();},[]);
+ },[router,missionaryId]);useEffect(()=>{void load();},[load]);
  async function submit(e:React.FormEvent){
   e.preventDefault();setError("");setSuccess("");const value=parseAmount(amount);
   
@@ -94,7 +93,7 @@ export default function AdminSupportPage(){
  <label>Missionário<select required value={missionaryId} onChange={e=>setMissionaryId(e.target.value)} style={field}><option value="">Selecione</option>{people.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select></label>
  <label>Valor (R$)<input required inputMode="decimal" value={amount} onChange={e=>setAmount(e.target.value)} placeholder="Ex.: 1.200,00" style={field}/></label>
  <label>Origem / identificação do apoio<input value={source} onChange={e=>setSource(e.target.value)} maxLength={180} placeholder="Igreja, campanha ou apoiador (opcional)" style={field}/></label>
- <label>Data<input type="date" required value={supportDate} onChange={e=>setSupportDate(e.target.value)} style={field}/></label>
+ <label>Data<input type="date" required value={supportDate} onFocus={()=>{if(!supportDate)setSupportDate(dateInputValue());}} onChange={e=>setSupportDate(e.target.value)} style={field}/></label>
  <label>Situação<select value={status} onChange={e=>setStatus(e.target.value)} style={field}><option value="confirmed">Confirmado — recurso recebido pela Escuta</option><option value="pledged">Comprometido — ainda não recebido</option></select></label>
  <label style={{display:"flex",alignItems:"center",gap:9}}><input type="checkbox" checked={recurring} onChange={e=>setRecurring(e.target.checked)}/> Apoio recorrente</label>
  {recurring&&<label>Periodicidade<select value={interval} onChange={e=>setInterval(e.target.value)} style={field}><option value="monthly">Mensal</option><option value="quarterly">Trimestral</option><option value="annual">Anual</option></select></label>}
