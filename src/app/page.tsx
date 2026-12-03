@@ -28,6 +28,7 @@ export default function Home() {
   const [loading, setLoading] = useState(false);
   const widgetId = useRef<string | null>(null);
 
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- read optional visual preview query after hydration to avoid server/client mismatch.
   useEffect(() => {
     const visual = new URLSearchParams(window.location.search).get("visual");
     setConceptTwo(visual === "2");
