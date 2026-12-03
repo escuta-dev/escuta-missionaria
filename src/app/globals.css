@@ -360,3 +360,115 @@ html, body { background: var(--off-white); }
   .culture-image-tall img, .culture-image-small img { height: 180px; }
   .culture-image figcaption { left: 8px; bottom: 8px; padding: 6px 9px; font-size: 10px; }
 }
+
+
+/* Conceito visual 2 — editorial, vibrante e orientado a pessoas */
+.page-shell.concept-two {
+  --blue-deep: #173b78;
+  --blue: #2456a6;
+  --sand: #fff0cf;
+  --off-white: #fffdf7;
+  --gold: #e7a92f;
+  --ink: #1e2d42;
+  --muted: #586779;
+  --line: #dce5ef;
+  --terracotta: #e56d51;
+  --coral: #f18b69;
+  --leaf: #1a9a91;
+  --marigold: #f4c24f;
+  background: #fffdf7;
+}
+.concept-two .public-topbar { max-width: 1280px; min-height: 82px; }
+.concept-two .brand { color: #173b78; letter-spacing: .09em; }
+.concept-two .brand-mark { border: 0; border-radius: 12px; background: #f4c24f; color: #173b78; }
+.concept-two .public-nav .top-link { color: #29486f; }
+.concept-two .public-nav .nav-login { color: #fff; background: #173b78; border: 0; border-radius: 999px; padding: 11px 18px; }
+.concept-two .concept-switch { border: 1px solid #c8d5e5; border-radius: 999px; padding: 9px 13px; font-size: 11px; }
+.concept-two .public-hero {
+  padding: 78px 28px 88px;
+  background: linear-gradient(115deg,#15366f 0%,#1e5596 58%,#168c91 100%);
+}
+.concept-two .public-hero-inner { max-width: 1180px; grid-template-columns: 1fr 1fr; gap: 54px; align-items: center; }
+.concept-two .public-hero .eyebrow { display: inline-flex; padding: 9px 13px; border-radius: 999px; background: rgba(255,255,255,.13); color: #ffda78; letter-spacing: .12em; }
+.concept-two .public-hero h1 { max-width: 590px; font: 800 clamp(42px,5.6vw,68px)/1.02 "DM Sans",Arial,sans-serif; letter-spacing: -.055em; }
+.concept-two .public-hero p { max-width: 510px; color: #e7f0fa; font-size: 16px; line-height: 1.8; }
+.concept-two .hero-primary { border-radius: 999px; background: #f4c24f; color: #173b78; padding: 0 24px; }
+.concept-two .hero-secondary { border-radius: 999px; border: 1px solid rgba(255,255,255,.55); padding: 0 24px; }
+.concept-two .hero-visual { min-height: 450px; }
+.concept-two .hero-portrait { width: 100%; max-width: 510px; height: 430px; border: 0; border-radius: 18px 110px 18px 18px; box-shadow: 18px 18px 0 #f4c24f; }
+.concept-two .hero-note { left: -28px; bottom: -18px; max-width: 300px; border-radius: 16px; background: #fff; border-left: 6px solid #e56d51; font: 700 17px/1.4 "DM Sans",Arial,sans-serif; }
+.concept-two .hero-note-label { color: #168c91; }
+.concept-two .hero-color-shape-one { width: 78px; height: 78px; right: -4px; top: -10px; background: #e56d51; }
+.concept-two .hero-color-shape-two { width: 42px; height: 42px; left: -15px; top: 95px; background: #f4c24f; }
+.concept-two .culture-strip { background: #fff0cf; padding: 76px 28px; }
+.concept-two .culture-kicker { color: #173b78; font: 800 clamp(30px,3.5vw,43px)/1.08 "DM Sans",Arial,sans-serif; letter-spacing: -.04em; }
+.concept-two .culture-intro p { color: #52647a; }
+.concept-two .culture-gallery { grid-template-columns: 1fr 1fr 1fr; gap: 20px; }
+.concept-two .culture-image { border-radius: 8px 34px 8px 8px; }
+.concept-two .culture-image-wide { transform: translateY(18px); }
+.concept-two .culture-image-tall { transform: translateY(-8px); }
+.concept-two .culture-image-small { transform: translateY(28px); }
+.concept-two .culture-image img,.concept-two .culture-image-wide img,.concept-two .culture-image-tall img,.concept-two .culture-image-small img { height: 285px; }
+.concept-two .culture-image figcaption { background: #173b78; color: white; border-radius: 4px; }
+.concept-two .public-section h2 { color: #173b78; font-family: "DM Sans",Arial,sans-serif; font-weight: 800; letter-spacing: -.045em; }
+.concept-two .section-eyebrow { color: #168c91; }
+.concept-two .project-section { background: #fffdf7; padding-top: 110px; }
+.concept-two .project-grid { gap: 100px; }
+.concept-two .identity-section { background: #eaf4f2; }
+.concept-two .identity-card { border: 0; border-radius: 4px 24px 4px 4px; box-shadow: 0 10px 28px rgba(23,59,120,.06); }
+.concept-two .identity-card:nth-child(1) { background: #fff; border-top: 5px solid #e56d51; }
+.concept-two .identity-card:nth-child(2) { background: #fff; border-top: 5px solid #e7a92f; }
+.concept-two .identity-card:nth-child(3) { background: #fff; border-top: 5px solid #168c91; }
+.concept-two .identity-number { color: #e56d51; font-size: 13px; }
+.concept-two .identity-card h3,.concept-two .process-step h3 { color: #173b78; font-family: "DM Sans",Arial,sans-serif; font-weight: 800; }
+.concept-two .process-section { background: #fff; }
+.concept-two .process-step { border-top: 4px solid #e7a92f; padding: 22px 18px 0 0; }
+.concept-two .process-step:nth-child(2) { border-color: #e56d51; }
+.concept-two .process-step:nth-child(3) { border-color: #168c91; }
+.concept-two .process-step:nth-child(4) { border-color: #2456a6; }
+.concept-two .process-step > span { color: #168c91; font-weight: 800; }
+.concept-two .participation-section { background: #173b78; }
+.concept-two .participation-section h2 { color: #fff; }
+.concept-two .participation-section .eyebrow { color: #f4c24f; }
+.concept-two .participation-link { border-bottom-color: rgba(255,255,255,.28); }
+.concept-two .participation-link > span:last-child { color: #f4c24f; }
+.concept-two .collaboration-section { background: #eaf4f2; }
+.concept-two .collaboration-section .hero-secondary { color: #173b78; border-color: #9bb7ca; }
+.concept-two .privacy-section { background: #fffdf7; }
+.concept-two .privacy-symbol { background: #ffe2d8; color: #e56d51; border-radius: 18px 50% 50%; }
+.concept-two .privacy-message a { color: #168c91; }
+.concept-two .registration-section { background: #fff0cf; }
+.concept-two .registration-card { border: 0; border-radius: 8px 36px 8px 8px; box-shadow: 0 22px 65px rgba(23,59,120,.12); }
+.concept-two .registration-card h2 { color: #173b78; }
+.concept-two .submit-button { background: #e56d51; border-radius: 999px; }
+.concept-two .submit-button:hover { background: #c9533c; }
+.concept-two .field input:focus,.concept-two .field textarea:focus,.concept-two .field select:focus { border-color: #168c91; box-shadow: 0 0 0 3px rgba(22,140,145,.14); }
+.concept-two .consent-label input { accent-color: #168c91; }
+.concept-two .consent-label a { color: #173b78; }
+.concept-two .public-footer { background: #102b54; }
+.concept-two .footer-brand .brand-mark { background: #f4c24f; color: #173b78; border: 0; }
+@media(max-width:850px) {
+  .concept-two .public-hero-inner { gap: 38px; }
+  .concept-two .hero-visual { min-height: 370px; }
+  .concept-two .hero-portrait { height: 350px; }
+  .concept-two .project-grid { gap: 45px; }
+}
+@media(max-width:680px) {
+  .concept-two .public-hero { padding: 56px 20px 76px; }
+  .concept-two .public-hero-inner { grid-template-columns: 1fr; }
+  .concept-two .public-hero h1 { font-size: clamp(40px,12vw,54px); }
+  .concept-two .hero-visual { min-height: 300px; margin-top: 10px; }
+  .concept-two .hero-portrait { height: 285px; width: calc(100% - 18px); border-radius: 14px 72px 14px 14px; }
+  .concept-two .hero-note { left: 0; bottom: -10px; max-width: 260px; font-size: 14px; padding: 15px; }
+  .concept-two .culture-strip { padding: 52px 20px; }
+  .concept-two .culture-intro { display: block; }
+  .concept-two .culture-intro p { margin-top: 14px; }
+  .concept-two .culture-gallery { grid-template-columns: 1fr 1fr; gap: 12px; }
+  .concept-two .culture-image-wide { grid-column: 1/-1; transform: none; }
+  .concept-two .culture-image-tall,.concept-two .culture-image-small { transform: none; }
+  .concept-two .culture-image img,.concept-two .culture-image-wide img,.concept-two .culture-image-tall img,.concept-two .culture-image-small img { height: 190px; }
+  .concept-two .culture-image-wide img { height: 225px; }
+  .concept-two .project-section { padding-top: 58px; }
+  .concept-two .project-grid { gap: 28px; }
+  .concept-two .concept-switch { display: none; }
+}
