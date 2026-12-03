@@ -68,7 +68,7 @@ export default function MissionarySupportPage(){
  <label>Origem do apoio (igreja, pessoa ou organização)<input value={source} onChange={e=>setSource(e.target.value)} maxLength={180} placeholder="Opcional" style={field}/></label>
  <label>Data do recebimento<input type="date" required value={supportDate} onFocus={()=>{if(!supportDate)setSupportDate(dateInputValue());}} onChange={e=>setSupportDate(e.target.value)} style={field}/></label>
  <label style={{display:"flex",alignItems:"center",gap:9}}><input type="checkbox" checked={recurring} onChange={e=>setRecurring(e.target.checked)}/> Apoio recorrente</label>
- {recurring&&<label>Periodicidade<select value={interval} onChange={e=>setInterval(e.target.value)} style={field}><option value="monthly">Mensal</option><option value="quarterly">Trimestral</option><option value="annual">Anual</option></select></label>}
+ {recurring&&<label>Periodicidade<select value={interval} onChange={e=>setInterval(e.target.value as "monthly"|"quarterly"|"annual")} style={field}><option value="monthly">Mensal</option><option value="quarterly">Trimestral</option><option value="annual">Anual</option></select></label>}
  <label>Observações<textarea value={description} onChange={e=>setDescription(e.target.value)} maxLength={1000} rows={3} placeholder="Opcional; não inclua dados sensíveis de pessoas ou comunidades." style={field}/></label>
  <p className="privacy-note">Ao registrar, você declara o recebimento. A administração não está confirmando a transação bancária.</p><button className="submit-button" disabled={saving}>{saving?"Salvando...":"Registrar declaração"}</button>
  </form></section>
