@@ -33,6 +33,7 @@ export default function MissionarySupportPage(){
  const [entries,setEntries]=useState<Entry[]>([]); const [reviewEvents,setReviewEvents]=useState<ReviewEvent[]>([]);
  const [amount,setAmount]=useState(""),[source,setSource]=useState(""),[supportDate,setSupportDate]=useState(""),[recurring,setRecurring]=useState(false),[interval,setInterval]=useState<"monthly"|"quarterly"|"annual">("monthly"),[description,setDescription]=useState("");
 
+ /* eslint-disable react-hooks/set-state-in-effect -- this callback fetches authenticated records and updates UI state asynchronously. */
  const load=useCallback(async()=>{
   const sb=getSupabase(); const {data:auth}=await sb.auth.getUser();
   if(!auth.user){router.replace("/login");return;}
@@ -44,7 +45,9 @@ export default function MissionarySupportPage(){
   const {data:s,error:se}=await sb.from("missionary_support_entries").select("id,amount,source_name,support_date,is_recurring,recurrence_interval,description,entry_status").eq("missionary_id",m.id).eq("source_kind","declared_direct").order("support_date",{ascending:false});
   if(se){setError("Não foi possível carregar suas declarações.");}else{setEntries(s??[]);const {data:r,error:re}=await sb.from("missionary_support_review_events").select("id,support_entry_id,action,note,created_at").order("created_at",{ascending:false});if(re){setError("Não foi possível carregar as observações da administração.");}else setReviewEvents(r??[]);}
   setLoading(false);
- },[router]);useEffect(()=>{void load();},[load]);
+ },[router]);
+ /* eslint-enable react-hooks/set-state-in-effect */
+ useEffect(()=>{void load();},[load]);
  async function submit(e:React.FormEvent){
   e.preventDefault();setError("");setSuccess("");
   const value=parseAmount(amount);
