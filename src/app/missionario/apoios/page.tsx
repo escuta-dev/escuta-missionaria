@@ -9,13 +9,29 @@ type Entry = { id:string; amount:number; source_name:string|null; support_date:s
 type ReviewEvent = { id:string; support_entry_id:string; action:"acknowledged"|"correction_requested"; note:string|null; created_at:string };
 const money=(n:number)=>Number(n).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
 const date=(v:string)=>new Date(v+"T12:00:00").toLocaleDateString("pt-BR");
+const dateInputValue=()=>{const now=new Date();return new Date(now.getTime()-now.getTimezoneOffset()*60000).toISOString().slice(0,10);};
+const parseAmount=(raw:string)=>{
+ const value=raw.trim().replace(/\\s/g,"");
+ if(!value)return NaN;
+ if(value.includes(",")){
+  if((value.match(/,/g)||[]).length!==1)return NaN;
+  const [integer,decimal]=value.split(",");
+  if(decimal.length>2)return NaN;
+  return Number(integer.replace(/\\./g,"")+"."+decimal);
+ }
+ const parts=value.split(".");
+ if(parts.length>1&&parts.slice(1).every(part=>part.length===3)&&parts[0].length<=3)return Number(parts.join(""));
+ const fraction=parts.length>1?parts[parts.length-1]:"";
+ if(parts.length>2||fraction.length>2)return NaN;
+ return Number(value);
+};
 
 export default function MissionarySupportPage(){
  const router=useRouter();
  const [loading,setLoading]=useState(true),[saving,setSaving]=useState(false),[error,setError]=useState(""),[success,setSuccess]=useState("");
  const [missionaryId,setMissionaryId]=useState("");
  const [entries,setEntries]=useState<Entry[]>([]); const [reviewEvents,setReviewEvents]=useState<ReviewEvent[]>([]);
- const [amount,setAmount]=useState(""),[source,setSource]=useState(""),[supportDate,setSupportDate]=useState(new Date().toLocaleDateString("en-CA")),[recurring,setRecurring]=useState(false),[interval,setInterval]=useState("monthly"),[description,setDescription]=useState("");
+ const [amount,setAmount]=useState(""),[source,setSource]=useState(""),[supportDate,setSupportDate]=useState(dateInputValue()),[recurring,setRecurring]=useState(false),[interval,setInterval]=useState("monthly"),[description,setDescription]=useState("");
 
  async function load(){
   const sb=getSupabase() as any; const {data:auth}=await sb.auth.getUser();
@@ -32,8 +48,8 @@ export default function MissionarySupportPage(){
  useEffect(()=>{void load();},[]);
  async function submit(e:React.FormEvent){
   e.preventDefault();setError("");setSuccess("");
-  const normalizedAmount=amount.trim().includes(",")?amount.trim().replace(/\./g,"").replace(",","."):amount.trim();
-  const value=Number(normalizedAmount);
+  const value=parseAmount(amount);
+  
   if(!Number.isFinite(value)||value<=0){setError("Informe um valor maior que zero.");return;}
   if(recurring&&!interval){setError("Selecione a periodicidade.");return;}
   setSaving(true);
