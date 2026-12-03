@@ -121,7 +121,6 @@ export default function Home() {
           <a className="top-link" href="#como-funciona">Como funciona</a>
           <a className="top-link" href="#participar">Participar</a>
           <a className="top-link nav-login" href="/login">Área restrita</a>
-          <a className="top-link concept-switch" href={conceptThree ? "/?visual=1" : conceptTwo ? "/?visual=3" : "/?visual=2"}>{conceptThree ? "Ver conceito 1" : conceptTwo ? "Ver conceito 3" : "Ver conceito 2"}</a>
         </nav>
       </header>
 
