@@ -203,7 +203,7 @@ export default function MissionaryProfilePage() {
   return (
     <main className="admin-shell">
       <header className="admin-header">
-        <a className="auth-brand" href="/missionario">Escuta Missionária</a>
+        <Link className="auth-brand" href="/missionario">Escuta Missionária</Link><Link className="text-button" href="/missionario">Menu principal</Link>
         <button className="text-button" onClick={logout}>Sair</button>
       </header>
 
