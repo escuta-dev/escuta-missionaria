@@ -9,7 +9,7 @@ declare global {
         sitekey: string;
         callback: (token: string) => void;
         "expired-callback"?: () => void;
-        "error-callback"?: () => void;
+        "error-callback"?: (errorCode: string) => void;
         theme?: "light" | "dark" | "auto";
       }) => string;
       reset: (widgetId?: string) => void;
@@ -24,7 +24,11 @@ export default function Home() {
   const [conceptTwo, setConceptTwo] = useState(false);
   const [conceptThree, setConceptThree] = useState(false);
   const [captchaToken, setCaptchaToken] = useState("");
-  const [captchaStatus, setCaptchaStatus] = useState("Carregando verificação de segurança...");
+  const [captchaStatus, setCaptchaStatus] = useState(
+    process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY
+      ? "Carregando verificação de segurança..."
+      : "Verificação indisponível: a chave pública do Turnstile não está configurada.",
+  );
   const [notice, setNotice] = useState<Notice>(null);
   const [loading, setLoading] = useState(false);
   const widgetId = useRef<string | null>(null);
@@ -39,10 +43,7 @@ export default function Home() {
 
   useEffect(() => {
     const siteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
-    if (!siteKey) {
-      setCaptchaStatus("Verificação indisponível: a chave pública do Turnstile não está configurada.");
-      return;
-    }
+    if (!siteKey) return;
 
     let attempts = 0;
     let timer: number | undefined;
@@ -78,9 +79,10 @@ export default function Home() {
             setCaptchaStatus(`Falha na verificação (código ${errorCode}). Verifique se este domínio está autorizado no widget Cloudflare.`);
           },
         });
-        setCaptchaStatus("Conclua a verificação de segurança.");
       } catch {
-        setCaptchaStatus("O widget de segurança não pôde ser iniciado. Verifique a Site Key e os domínios autorizados no Cloudflare.");
+        window.setTimeout(() => {
+          setCaptchaStatus("O widget de segurança não pôde ser iniciado. Verifique a Site Key e os domínios autorizados no Cloudflare.");
+        }, 0);
       }
     };
 
