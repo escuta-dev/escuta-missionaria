@@ -205,8 +205,16 @@ export type Database = {
       }
       missionary_updates: {
         Row: {
+          approved_at: string | null
+          attachments_retention_expires_at: string | null
           activities: string | null
           challenges: string | null
+          community_relationship: string | null
+          people_reached: number | null
+          testimony: string | null
+          support_situation: string | null
+          urgent_needs: string | null
+          support_needed: string | null
           created_at: string
           id: string
           missionary_id: string
@@ -222,8 +230,16 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          approved_at?: string | null
+          attachments_retention_expires_at?: string | null
           activities?: string | null
           challenges?: string | null
+          community_relationship?: string | null
+          people_reached?: number | null
+          testimony?: string | null
+          support_situation?: string | null
+          urgent_needs?: string | null
+          support_needed?: string | null
           created_at?: string
           id?: string
           missionary_id: string
@@ -239,8 +255,16 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          approved_at?: string | null
+          attachments_retention_expires_at?: string | null
           activities?: string | null
           challenges?: string | null
+          community_relationship?: string | null
+          people_reached?: number | null
+          testimony?: string | null
+          support_situation?: string | null
+          urgent_needs?: string | null
+          support_needed?: string | null
           created_at?: string
           id?: string
           missionary_id?: string
@@ -269,6 +293,64 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "reporting_periods"
             referencedColumns: ["id", "missionary_id"]
+          },
+        ]
+      }
+      missionary_update_attachments: {
+        Row: {
+          id: string
+          update_id: string
+          missionary_id: string
+          storage_path: string
+          original_name: string
+          mime_type: string
+          size_bytes: number
+          uploaded_by: string
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          update_id: string
+          missionary_id: string
+          storage_path: string
+          original_name: string
+          mime_type: string
+          size_bytes: number
+          uploaded_by: string
+          created_at?: string
+        }
+        Update: {
+          id?: string
+          update_id?: string
+          missionary_id?: string
+          storage_path?: string
+          original_name?: string
+          mime_type?: string
+          size_bytes?: number
+          uploaded_by?: string
+          created_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "missionary_update_attachments_update_id_fkey"
+            columns: ["update_id"]
+            isOneToOne: false
+            referencedRelation: "missionary_updates"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "missionary_update_attachments_missionary_id_fkey"
+            columns: ["missionary_id"]
+            isOneToOne: false
+            referencedRelation: "missionaries"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "missionary_update_attachments_uploaded_by_fkey"
+            columns: ["uploaded_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -609,7 +691,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      ensure_reporting_periods: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
     }
     Enums: {
       account_status: "pending" | "active" | "suspended"

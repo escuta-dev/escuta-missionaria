@@ -1,8 +1,10 @@
+import Link from "next/link";
+
 export default function PrivacyPage() {
   return (
     <main className="auth-shell">
       <article className="privacy-card">
-        <a className="auth-brand" href="/">← Escuta Missionária</a>
+        <Link className="auth-brand" href="/">← Escuta Missionária</Link>
         <div className="eyebrow" style={{ color: "var(--gold)" }}>Transparência e cuidado</div>
         <h1>Aviso de Privacidade</h1>
         <div className="notice error">Versão preliminar — este aviso ainda precisa de revisão e complementação antes da abertura pública do cadastro.</div>

@@ -1,91 +1,94 @@
-# Configuracao do ambiente de desenvolvimento
+# Configuração do ambiente
 
-Projeto Supabase: `tadxnadthekahoftsdei` (Sao Paulo, `sa-east-1`).
+Projeto Supabase de homologação: `tadxnadthekahoftsdei`, região São Paulo (`sa-east-1`).
+
+Este documento descreve o ambiente de homologação existente e os passos ainda necessários para produção. Nunca copie secrets, tokens, senhas ou chaves privilegiadas para o GitHub ou navegador.
 
 ## 1. Segredos das Edge Functions
 
-No Supabase Dashboard, abra **Edge Functions > Secrets** e configure:
+No Supabase Dashboard, em **Edge Functions > Secrets**, estão configurados os segredos usados pelo fluxo de cadastro e convites:
 
-- `TURNSTILE_SECRET_KEY`: segredo do widget Cloudflare Turnstile.
-- `RATE_LIMIT_SALT`: texto aleatorio longo (minimo 32 bytes) usado para gerar hashes de IP/e-mail.
+- `TURNSTILE_SECRET_KEY`
+- `RATE_LIMIT_SALT`
+- `APP_ORIGIN`
+- `INVITE_REDIRECT_URL`
 
-O formulario tambem exige aceite expresso do Aviso de Privacidade e registra a versao e a data do aceite. O aviso atual (`draft-1.0`) e preliminar: nao abra o cadastro publicamente ate completar a identificacao do responsavel, contato, retencao e direitos LGPD.
-- `APP_ORIGIN`: origem exata do site, por exemplo `https://www.escutamissionaria.com.br`.
-- `INVITE_REDIRECT_URL`: destino apos aceitar convite, por exemplo `https://www.escutamissionaria.com.br/definir-acesso`.
-
-As variaveis `SUPABASE_URL`, `SUPABASE_ANON_KEY` e `SUPABASE_SERVICE_ROLE_KEY` sao disponibilizadas pelo ambiente Supabase. Nunca copie a chave secreta/service role para o GitHub, Vercel ou navegador.
+Os valores são específicos do Preview de homologação. Não os reutilize em produção sem atualizar para as origens definitivas.
 
 ## 2. Cloudflare Turnstile
 
-1. Criar um widget Turnstile no painel Cloudflare.
-2. Adicionar os dominios que realmente serao usados (dominio final e dominio temporario de homologacao).
-3. Copiar a **Site Key** para a variavel publica `NEXT_PUBLIC_TURNSTILE_SITE_KEY` na Vercel.
-4. Copiar a **Secret Key** para `TURNSTILE_SECRET_KEY` nos segredos das Edge Functions.
+O widget está integrado ao formulário público. A Site Key é configurada na variável pública da Vercel Preview; a Secret Key permanece nos segredos das Edge Functions do Supabase.
 
-A Site Key e publica. A Secret Key nunca deve sair do ambiente Supabase.
+Antes da produção:
+1. Adicionar o domínio definitivo ao widget.
+2. Configurar uma Site Key apropriada ao domínio de produção.
+3. Atualizar a variável pública da Vercel Production.
+4. Confirmar a validação do token pela Edge Function.
 
 ## 3. Vercel
 
-Importar o repositorio GitHub `escuta-dev/escuta-missionaria` na Vercel e configurar:
+Projeto: `escuta-missionaria`.
 
-- `NEXT_PUBLIC_SUPABASE_URL=https://tadxnadthekahoftsdei.supabase.co`
-- `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`: chave `sb_publishable_...` do projeto.
-- `NEXT_PUBLIC_TURNSTILE_SITE_KEY`: Site Key do widget.
-- `NEXT_PUBLIC_REGISTRATION_FUNCTION_URL=https://tadxnadthekahoftsdei.supabase.co/functions/v1/submit-registration`
+O ambiente Preview está conectado ao repositório e possui as variáveis públicas necessárias para a homologação:
 
-Nao adicionar chave `service_role` ou `sb_secret_...` nas variaveis `NEXT_PUBLIC_*`.
+- `NEXT_PUBLIC_SUPABASE_URL`
+- `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
+- `NEXT_PUBLIC_TURNSTILE_SITE_KEY`
+- `NEXT_PUBLIC_REGISTRATION_FUNCTION_URL`
 
-## 4. Supabase Auth: acesso somente por convite
+Não adicionar `service_role`, `sb_secret_...` ou qualquer segredo em variáveis `NEXT_PUBLIC_*`.
 
-Antes de abrir o site:
+Produção permanece intencionalmente não configurada. Antes da liberação, criar/revisar as variáveis específicas de Production e validar o deploy em ambiente controlado.
 
-1. No Supabase, abra **Authentication > Sign In / Providers** e desative novos cadastros publicos (sign ups).
-2. Em **Authentication > URL Configuration**, configure o Site URL e permita somente os enderecos de retorno usados pela plataforma, incluindo `/definir-acesso`.
-3. Exija confirmacao de e-mail.
-4. Configure SMTP proprio antes do uso real, para que convites e mensagens de acesso tenham boa entregabilidade.
+## 4. Supabase Auth
 
-O formulario publico da plataforma grava apenas uma solicitacao na fila. Ele nao chama `auth.signUp()` e nao cria contas diretamente.
+O fluxo de acesso é baseado em aprovação administrativa e convite. O primeiro administrador e um missionário de teste já existem no ambiente de homologação.
 
-## 5. Primeiro administrador (uma unica vez)
+Antes da produção:
+1. Confirmar que o cadastro direto pelo Supabase Auth está desativado.
+2. Revisar Site URL e Redirect URLs para incluir apenas os destinos efetivamente usados.
+3. Configurar SMTP próprio e testar entrega de convite, confirmação e recuperação de senha.
+4. Exigir senha forte e habilitar MFA para contas administrativas, se suportado pelo fluxo escolhido.
+5. Testar convite e recuperação de senha no domínio final.
 
-A primeira conta administrativa deve ser criada manualmente pelo proprietario do projeto:
+## 5. Dados e contas de homologação
 
-1. Em **Authentication > Users**, crie/invite a conta do administrador com o e-mail que sera usado na gestao.
-2. Abra **SQL Editor** e execute o comando abaixo, substituindo o e-mail pelo e-mail exato da conta criada:
+O ambiente atual contém contas de teste e dados de validação. A base não deve ser tratada como vazia. Inventário verificado em 28/11/2026: um administrador ativo, um missionário ativo, quatro períodos trimestrais e dois relatórios. O teste real de anexo foi removido pelo fluxo normal; a tabela de metadados e o bucket de anexos ficaram sem objetos após a validação.
 
-```sql
-update public.profiles p
-set role = 'admin',
-    account_status = 'active'
-from auth.users u
-where p.id = u.id
-  and lower(u.email) = lower('SEU_EMAIL_ADMINISTRADOR');
-```
+Não transportar dados de teste para produção sem classificação e aprovação. Não excluir contas ou registros de homologação sem um plano específico.
 
-3. Confirme que uma linha foi alterada e que o perfil esta como `admin` e `active`.
+## 6. Banco, migrations e Storage
 
-Nao compartilhe senha, chave secreta ou token com colaboradores. A conta administrativa deve usar senha forte e MFA.
+- O histórico do Supabase foi reconciliado com os arquivos timestamped em `supabase/migrations/`.
+- As 23 versões de migration registradas no Supabase estão representadas por arquivos timestamped em `supabase/migrations/`; a versão mais recente registrada é `20261128222433`.
+- Bucket `missionary-report-attachments` é privado, com limite de 10 MB e MIME allowlist para JPEG, PNG, WEBP e PDF.
+- Limite de cinco anexos é aplicado também no banco.
+- Anexos aprovados têm retenção de 24 meses após aprovação. Não existe exclusão automática.
+- O fluxo de remoção de anexo foi testado com arquivo PDF real e não deixou objeto nem metadado.
 
-## 6. Estado atual / limites
+Não executar `supabase db push` até revisar o diff e confirmar que o ambiente alvo é o correto. Nunca usar produção como ambiente de teste.
 
-- O banco de staging esta criado e sem dados reais.
-- As migrations 001 a 011 foram aplicadas.
-- As Edge Functions `submit-registration` e `approve-registration` estao publicadas.
-- A interface publica e a area restrita estao no repositorio, mas ainda nao foram publicadas na Vercel.
-- O formulario nao recebe solicitacoes ate configurar Turnstile, `RATE_LIMIT_SALT`, `APP_ORIGIN` e as variaveis publicas da Vercel.
-- O painel inicial, login, aceite de convite e recuperacao de acesso ja estao no repositorio. O fluxo de aprovacao/rejeicao usa a Edge Function protegida por JWT e verificacao de administrador.
+## 7. Pendências antes da produção
 
+- Revisar e aprovar o Aviso de Privacidade, bases legais, canal do titular, prazos e procedimentos LGPD.
+- Definir retenção e descarte dos relatórios textuais, perfis e demais dados pessoais.
+- Concluir teste de isolamento entre dois missionários distintos com duas contas autorizadas de teste.
+- Definir backup externo e testar restauração. O plano Free não disponibiliza backups gerenciados para download; não considerar a existência de snapshots internos como uma cópia externa recuperável. Incluir banco, Storage e arquivos de configuração.
+- Configurar SMTP próprio e confirmar entrega de convites, confirmação e recuperação de senha. O SMTP padrão do Supabase não deve ser usado em produção.
+- Configurar variáveis, Turnstile, URLs e domínio de produção.
+- CI de lint, typecheck e build já está configurado. O bootstrap do `package-lock.json` está em execução; após gerar e validar o lockfile, migrar a instalação do CI para `npm ci`.
+- Revisar localização/região de processamento da Vercel e fluxo de transferência internacional de dados.
+- Fazer validação ponta a ponta em Preview com perfis admin e missionário.
+- Obter aprovação final do responsável antes de abrir cadastro ou inserir dados reais.
 
-## 7. Publicacao de homologacao
+A proteção HaveIBeenPwned do Supabase Auth permanece desativada por limitação do plano atual. Não declarar essa proteção como ativa.
 
-A conexao da Vercel ainda nao foi concluida. Quando a integracao estiver conectada:
+## 8. Sequência de liberação
 
-1. Importar o repositorio `escuta-dev/escuta-missionaria`.
-2. Manter o framework Next.js e a branch de producao `main`.
-3. Adicionar as quatro variaveis publicas listadas na secao 3.
-4. Fazer deploy de Preview primeiro; nao divulgar o endereco.
-5. Configurar o endereco Preview exato em `APP_ORIGIN` no Supabase e autorizar o redirect correspondente em Authentication > URL Configuration.
-6. Testar login, recuperacao de senha, solicitacao de cadastro, aprovacao e rejeicao.
-7. Somente apos os testes, adicionar o dominio definitivo e configurar DNS.
-
-Nao cadastrar missionarios reais nem abrir a participacao publica durante a homologacao.
+1. Concluir as pendências técnicas e de privacidade.
+2. Validar Preview e CI.
+3. Revisar as migrations pendentes e o alvo Supabase antes de qualquer aplicação.
+4. Aprovar e integrar o PR.
+5. Configurar domínio, Auth, SMTP, Turnstile e variáveis de produção.
+6. Realizar deploy controlado e smoke tests.
+7. Somente após aprovação explícita, abrir o cadastro e iniciar a operação real.
