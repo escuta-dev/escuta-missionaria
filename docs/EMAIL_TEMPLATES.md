@@ -9,7 +9,7 @@ Modelos HTML para os e-mails transacionais do Supabase Auth. Foram preparados pa
 - Dourado discreto: `#C49A55`
 - Fundo: `#F4F6F7`
 - Texto: `#263746`
-- Assinatura: **Escuta Missionária** — *Cuidar de jardins desconhecidos também faz parte da missão.*
+- Assinatura: **Escuta Missionária** — *Alguns são chamados para cuidar de jardins desconhecidos.*
 
 ## 1. Convite de acesso
 
@@ -25,7 +25,7 @@ Modelos HTML para os e-mails transacionais do Supabase Auth. Foram preparados pa
     <tr>
       <td style="padding:30px 36px 26px;background:#173B57;text-align:left;">
         <div style="font-size:12px;letter-spacing:2px;text-transform:uppercase;color:#D9C49F;font-weight:bold;">ESCUTA MISSIONÁRIA</div>
-        <div style="margin-top:12px;font-family:Georgia,serif;font-size:25px;line-height:1.25;color:#ffffff;">Cuidar de jardins desconhecidos também faz parte da missão.</div>
+        <div style="margin-top:12px;font-family:Georgia,serif;font-size:25px;line-height:1.25;color:#ffffff;">Alguns são chamados para cuidar de jardins desconhecidos.</div>
       </td>
     </tr>
     <tr>
@@ -70,7 +70,7 @@ Modelos HTML para os e-mails transacionais do Supabase Auth. Foram preparados pa
     <tr>
       <td style="padding:30px 36px 26px;background:#173B57;text-align:left;">
         <div style="font-size:12px;letter-spacing:2px;text-transform:uppercase;color:#D9C49F;font-weight:bold;">ESCUTA MISSIONÁRIA</div>
-        <div style="margin-top:12px;font-family:Georgia,serif;font-size:25px;line-height:1.25;color:#ffffff;">Cuidar de jardins desconhecidos também faz parte da missão.</div>
+        <div style="margin-top:12px;font-family:Georgia,serif;font-size:25px;line-height:1.25;color:#ffffff;">Alguns são chamados para cuidar de jardins desconhecidos.</div>
       </td>
     </tr>
     <tr>
