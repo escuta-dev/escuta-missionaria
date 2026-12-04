@@ -87,7 +87,7 @@ export default function MissionaryReportsPage() {
   setNotice(submit?"Relatório enviado para análise.":"Rascunho salvo.");await load();setSaving(false);
  }
  async function logout(){await getSupabase().auth.signOut();router.replace("/login");}
- return <main className="admin-shell"><header className="admin-header"><Link className="auth-brand" href="/">Escuta Missionária</Link><button className="text-button" onClick={logout}>Sair</button></header>
+ return <main className="admin-shell"><header className="admin-header"><Link className="auth-brand" href="/missionario">Escuta Missionária</Link><Link className="text-button" href="/missionario">Menu principal</Link><button className="text-button" onClick={logout}>Sair</button></header>
  <section className="admin-content"><div className="eyebrow" style={{color:"var(--gold)"}}>Área do missionário</div><h1>Relatórios trimestrais</h1>
  <p className="admin-lead">Compartilhe como foi o trimestre. Seus relatórios são privados e visíveis somente para você e para a administração.</p>
  {error&&<div role="alert" className="notice error">{error}</div>}{notice&&<div role="status" className="notice success">{notice}</div>}
