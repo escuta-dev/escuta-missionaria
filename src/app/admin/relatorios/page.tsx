@@ -58,7 +58,7 @@ export default function AdminReportsPage(){
   await load();
  }
  async function logout(){await getSupabase().auth.signOut();router.replace("/login");}
- return <main className="admin-shell"><header className="admin-header"><Link className="auth-brand" href="/">Escuta Missionária</Link><button className="text-button" onClick={logout}>Sair</button></header>
+ return <main className="admin-shell"><header className="admin-header"><Link className="auth-brand" href="/admin">Escuta Missionária</Link><Link className="text-button" href="/admin">Menu principal</Link><button className="text-button" onClick={logout}>Sair</button></header>
  <section className="admin-content"><div className="eyebrow" style={{color:"var(--gold)"}}>Administração</div><h1>Relatórios trimestrais</h1><p className="admin-lead">Acompanhe os períodos e analise os relatórios enviados. O conteúdo é privado e restrito à administração e ao missionário responsável.</p>
  <div className="request-actions"><Link className="text-button" href="/admin">Voltar à administração</Link></div>
  {error&&<div role="alert" className="notice error">{error}</div>}{notice&&<div role="status" className="notice success">{notice}</div>}
