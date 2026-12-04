@@ -32,7 +32,7 @@
 ## 3. Fluxos e operadores técnicos identificados
 
 - Banco, autenticação e Storage: Supabase, projeto hospedado na região São Paulo (`sa-east-1`).
-- Hospedagem da aplicação: Vercel; o Preview auditado executou em região `iad1` (Estados Unidos).
+- Hospedagem da aplicação: Vercel. O runtime das Functions do Preview está configurado em `gru1` (São Paulo), junto ao banco `sa-east-1`; o processo de build observado ocorreu em `iad1` (Washington, EUA). CDN, logs, suporte e suboperadores ainda precisam ser mapeados contratualmente.
 - Proteção antiabuso: Cloudflare Turnstile.
 - Repositório e automação de código: GitHub.
 - O uso desses fornecedores pode envolver tratamento por operadores e/ou transferência internacional. Confirmar os contratos, suboperadores, regiões efetivas de processamento, mecanismos de transferência e retenção de logs antes da publicação.

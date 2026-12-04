@@ -19,15 +19,39 @@ Os valores são específicos do Preview de homologação. Não os reutilize em p
 
 O widget está integrado ao formulário público. A Site Key é configurada na variável pública da Vercel Preview; a Secret Key permanece nos segredos das Edge Functions do Supabase.
 
+### Hostnames autorizados para homologação
+
+No Cloudflare Dashboard, abrir **Turnstile > widget usado pela Preview > Hostname Management** e conferir/adicionar os hostnames exatos (sem `https://` e sem caminho):
+
+- `escuta-missionaria-git-feat-admin-a1ec57-brunoricardofotos-1782.vercel.app` — alias estável da branch Preview.
+- `escutamissionaria.com.br` — domínio principal planejado.
+- `www.escutamissionaria.com.br` — domínio com www.
+
+Não adicionar `vercel.app` como domínio genérico. O hostname de uma URL de deployment aleatória pode mudar a cada build; usar o alias de branch para testar Preview.
+
+### Diagnóstico
+
+A página agora exibe o estado de carregamento e o código de erro do widget. Interpretação inicial:
+
+- `110200`: hostname atual não está autorizado no widget.
+- `110100` / `110110`: Site Key inválida ou não encontrada.
+- `200500`: iframe do Turnstile não carregou; verificar rede, bloqueadores e acesso a `challenges.cloudflare.com`.
+
+Após alterar o Hostname Management, recarregar a Preview em janela anônima, completar o desafio e verificar que o formulário habilita o envio. A Edge Function ainda deve rejeitar token ausente, inválido ou expirado.
+
 Antes da produção:
-1. Adicionar o domínio definitivo ao widget.
-2. Configurar uma Site Key apropriada ao domínio de produção.
-3. Atualizar a variável pública da Vercel Production.
-4. Confirmar a validação do token pela Edge Function.
+1. Adicionar os domínios definitivos ao widget.
+2. Configurar Site Key e Secret Key específicas para o domínio de produção.
+3. Atualizar a variável pública da Vercel Production e o segredo da Edge Function.
+4. Confirmar validação do token pela Edge Function.
 
 ## 3. Vercel
 
 Projeto: `escuta-missionaria`.
+
+As Functions do Preview estão configuradas para a região São Paulo (`gru1`) pelo arquivo `vercel.json`, para aproximar o processamento do Supabase (`sa-east-1`). O log do build ainda pode mostrar a máquina de build em `iad1`; isso não altera a região configurada para execução das Functions.
+
+A região brasileira reduz o caminho entre aplicação e banco, mas não é prova de ausência de transferência internacional: CDN, logs, suporte e suboperadores da Vercel/Cloudflare precisam de análise contratual e de privacidade.
 
 O ambiente Preview está conectado ao repositório e possui as variáveis públicas necessárias para a homologação:
 
@@ -44,10 +68,12 @@ Produção permanece intencionalmente não configurada. Antes da liberação, cr
 
 O fluxo de acesso é baseado em aprovação administrativa e convite. O primeiro administrador e um missionário de teste já existem no ambiente de homologação.
 
+O SMTP padrão do Supabase é apenas para desenvolvimento: restringe destinatários a endereços autorizados da organização, possui limite baixo (atualmente 2 mensagens/hora, sujeito a alteração) e não oferece SLA de entrega. Para testar uma caixa de e-mail externa ou abrir cadastro, configurar SMTP próprio (por exemplo, Resend, Brevo, Postmark ou SES), com SPF, DKIM e DMARC.
+
 Antes da produção:
 1. Confirmar que o cadastro direto pelo Supabase Auth está desativado.
 2. Revisar Site URL e Redirect URLs para incluir apenas os destinos efetivamente usados.
-3. Configurar SMTP próprio e testar entrega de convite, confirmação e recuperação de senha.
+3. Configurar SMTP próprio e testar entrega de convite, confirmação e recuperação de senha, inclusive link expirado e redirecionamento para `/definir-acesso?mode=recovery`.
 4. Exigir senha forte e habilitar MFA para contas administrativas, se suportado pelo fluxo escolhido.
 5. Testar convite e recuperação de senha no domínio final.
 
