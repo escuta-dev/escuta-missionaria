@@ -85,7 +85,7 @@ export default function AdminMissionaryHubPage() {
   async function logout() { await getSupabase().auth.signOut(); router.replace("/login"); }
 
   return <main className="admin-shell">
-    <header className="admin-header"><Link className="auth-brand" href="/">Escuta Missionária</Link><button className="text-button" onClick={logout}>Sair</button></header>
+    <header className="admin-header"><Link className="auth-brand" href="/admin">Escuta Missionária</Link><Link className="text-button" href="/admin">Menu principal</Link><button className="text-button" onClick={logout}>Sair</button></header>
     <section className="admin-content">
       <div className="eyebrow" style={{color:"var(--gold)"}}>Administração · visão geral</div>
       <h1>Central de Acompanhamento</h1>
