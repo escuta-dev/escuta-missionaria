@@ -92,7 +92,8 @@ export default function AdminPage() {
   return (
     <main className="admin-shell">
       <header className="admin-header">
-        <Link className="auth-brand" href="/">Escuta Missionária</Link>
+        <Link className="auth-brand" href="/admin">Escuta Missionária</Link>
+        <Link className="text-button" href="/admin">Menu principal</Link>
         <button className="text-button" onClick={logout}>Sair</button>
       </header>
       <section className="admin-content">
