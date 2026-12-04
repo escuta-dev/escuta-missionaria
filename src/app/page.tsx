@@ -181,7 +181,7 @@ export default function Home() {
             />
             <div className="hero-note">
               <span className="hero-note-label">Uma lembrança que nos inspira</span>
-              “Cuidar de jardins desconhecidos também faz parte da missão.”
+              “Alguns são chamados para cuidar de jardins desconhecidos.”
             </div>
             <span className="hero-color-shape hero-color-shape-one" aria-hidden="true" />
             <span className="hero-color-shape hero-color-shape-two" aria-hidden="true" />
