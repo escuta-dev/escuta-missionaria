@@ -62,7 +62,7 @@ export default function MissionarySupportPage(){
   setSaving(false);
  }
  async function logout(){await getSupabase().auth.signOut();router.replace("/login");}
- return <main className="admin-shell"><header className="admin-header"><Link className="auth-brand" href="/">Escuta Missionária</Link><button className="text-button" onClick={logout}>Sair</button></header>
+ return <main className="admin-shell"><header className="admin-header"><Link className="auth-brand" href="/missionario">Escuta Missionária</Link><Link className="text-button" href="/missionario">Menu principal</Link><button className="text-button" onClick={logout}>Sair</button></header>
  <section className="admin-content"><div className="eyebrow" style={{color:"var(--gold)"}}>Área do missionário</div><h1>Meus apoios recebidos</h1><p className="admin-lead">Registre os apoios financeiros que você recebe diretamente. Essas informações ajudam a compreender sua realidade de sustento e permanecem identificadas como declarações suas, não como conferência bancária.</p>
  <div className="request-actions" style={{marginBottom:22}}><Link className="text-button" href="/missionario">Voltar à minha área</Link></div>
  {error&&<div role="alert" className="notice error">{error}</div>}{success&&<div role="status" className="notice">{success}</div>}
