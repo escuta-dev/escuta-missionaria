@@ -90,7 +90,7 @@ export default function AdminSupportPage(){
  }
  async function logout(){await getSupabase().auth.signOut();router.replace("/login");}
  const names=new Map(people.map(p=>[p.id,p.name]));
- return <main className="admin-shell"><header className="admin-header"><Link className="auth-brand" href="/">Escuta Missionária</Link><button className="text-button" onClick={logout}>Sair</button></header>
+ return <main className="admin-shell"><header className="admin-header"><Link className="auth-brand" href="/admin">Escuta Missionária</Link><Link className="text-button" href="/admin">Menu principal</Link><button className="text-button" onClick={logout}>Sair</button></header>
  <section className="admin-content"><div className="eyebrow" style={{color:"var(--gold)"}}>Administração · financeiro</div><h1>Apoios intermediados</h1><p className="admin-lead">Registre os valores que passaram pela Escuta Missionária. Marque como confirmado somente após a entrada efetiva do recurso; compromissos ainda não recebidos devem permanecer como comprometidos.</p>
  <div className="request-actions" style={{marginBottom:22}}><Link className="text-button" href="/admin/acompanhamento">Voltar à Central de Acompanhamento</Link></div>
  {error&&<div role="alert" className="notice error">{error}</div>}{success&&<div role="status" className="notice">{success}</div>}
