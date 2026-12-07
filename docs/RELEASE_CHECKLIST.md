@@ -27,15 +27,15 @@
 
 - [x] Revisar modelo de dados e vínculos antes de implementar: status existente, RLS, Auth e dependências referenciadas.
 - [x] Criar área de gestão de missionários em `/admin/missionarios` (código no Preview; validar após publicação da função no ambiente de desenvolvimento).
-- [ ] Listar contas e estado de acesso sem expor dados desnecessários.
-- [ ] Implementar suspensão/inativação reversível.
-- [ ] Implementar reativação.
+- [x] Implementar listagem de contas e estado de acesso via Edge Function (código; aguarda deploy/teste em Supabase de desenvolvimento).
+- [x] Implementar suspensão/inativação reversível na Edge Function (código; aguarda deploy/teste em Supabase de desenvolvimento).
+- [x] Implementar reativação na Edge Function (código; aguarda deploy/teste em Supabase de desenvolvimento).
 - [ ] Implementar exclusão permanente somente com confirmação explícita.
 - [ ] Proteger a própria conta administrativa e o último administrador.
 - [ ] Definir tratamento de dados relacionados, arquivos e sessões.
-- [ ] Registrar ações administrativas em auditoria.
+- [x] Implementar registro de suspensão/reativação em `audit_logs` (código; aguarda teste).
 - [x] Manter operações privilegiadas exclusivamente no servidor/Edge Function (implementado no código; validar no ambiente de desenvolvimento).
-- [ ] Testar todas as ações no Preview com contas sintéticas.
+- [ ] Testar listagem, suspensão, reativação e auditoria no Preview com contas sintéticas (depende de branch Supabase de desenvolvimento).
 
 ## Marco 3 — Segurança e isolamento
 
