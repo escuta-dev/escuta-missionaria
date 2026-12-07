@@ -121,9 +121,15 @@ Deno.serve(async (req) => {
       const { data: changedProfile, error: profileError } = await admin.from("profiles")
         .update({ account_status: "suspended" }).eq("id", targetId).eq("account_status", currentStatus).select("id").maybeSingle();
       if (profileError || !changedProfile) {
-        await admin.auth.admin.updateUserById(targetId, { ban_duration: "none" });
-        console.error("Falha ao atualizar status do perfil:", profileError.code);
-        return reply(req, 500, { error: "A suspensão não foi concluída. Tente novamente." });
+        const { error: rollbackError } = await admin.auth.admin.updateUserById(targetId, { ban_duration: "none" });
+        console.error("Falha ao atualizar status do perfil:", profileError?.code);
+        if (rollbackError) {
+          console.error("Falha crítica ao reverter bloqueio Auth após suspensão incompleta:", rollbackError.message);
+          return reply(req, 500, {
+            error: "A suspensão ficou inconsistente: o bloqueio de acesso pode permanecer ativo. Intervenção técnica necessária.",
+          });
+        }
+        return reply(req, 500, { error: "A suspensão não foi concluída. O acesso foi restaurado; tente novamente." });
       }
     } else {
       // Remove o ban primeiro, mantendo o perfil suspenso até a conclusão.
