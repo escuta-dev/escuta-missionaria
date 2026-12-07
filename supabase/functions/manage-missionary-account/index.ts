@@ -113,23 +113,28 @@ Deno.serve(async (req) => {
     }
 
     if (action === "suspend") {
-      const { error: banError } = await admin.auth.admin.updateUserById(targetId, { ban_duration: "876000h" });
-      if (banError) {
-        console.error("Falha ao suspender acesso Auth:", banError.message);
-        return reply(req, 500, { error: "Não foi possível suspender o acesso." });
-      }
+      // Bloqueia primeiro o acesso aos dados via RLS. Um JWT já emitido pode
+      // continuar válido até expirar; por isso o perfil deve ficar suspenso
+      // antes de aplicar o ban no Auth.
       const { data: changedProfile, error: profileError } = await admin.from("profiles")
         .update({ account_status: "suspended" }).eq("id", targetId).eq("account_status", currentStatus).select("id").maybeSingle();
       if (profileError || !changedProfile) {
-        const { error: rollbackError } = await admin.auth.admin.updateUserById(targetId, { ban_duration: "none" });
         console.error("Falha ao atualizar status do perfil:", profileError?.code);
-        if (rollbackError) {
-          console.error("Falha crítica ao reverter bloqueio Auth após suspensão incompleta:", rollbackError.message);
+        return reply(req, 409, { error: "O status da conta mudou ou não pôde ser atualizado. Atualize a lista e tente novamente." });
+      }
+
+      const { error: banError } = await admin.auth.admin.updateUserById(targetId, { ban_duration: "876000h" });
+      if (banError) {
+        console.error("Falha ao suspender acesso Auth:", banError.message);
+        const { data: restoredProfile, error: rollbackError } = await admin.from("profiles")
+          .update({ account_status: "active" }).eq("id", targetId).eq("account_status", "suspended").select("id").maybeSingle();
+        if (rollbackError || !restoredProfile) {
+          console.error("Falha crítica ao restaurar perfil após erro no ban Auth:", rollbackError?.message ?? "nenhuma linha atualizada");
           return reply(req, 500, {
-            error: "A suspensão ficou inconsistente: o bloqueio de acesso pode permanecer ativo. Intervenção técnica necessária.",
+            error: "O acesso aos dados permanece bloqueado, mas o bloqueio de login falhou. Intervenção técnica necessária.",
           });
         }
-        return reply(req, 500, { error: "A suspensão não foi concluída. O acesso foi restaurado; tente novamente." });
+        return reply(req, 500, { error: "Não foi possível bloquear o login. O status anterior foi restaurado." });
       }
     } else {
       // Remove o ban primeiro, mantendo o perfil suspenso até a conclusão.
