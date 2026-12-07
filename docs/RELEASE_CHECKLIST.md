@@ -55,7 +55,9 @@
 - [ ] Testar comportamento de contas suspensas e sessões existentes em integração real.
 - [ ] Confirmar `APP_ORIGIN` na configuração da Edge Function: o código usa allowlist exata e o domínio dinâmico do Preview atual não aparece na lista fixa; sem inclusão via variável, o browser bloqueará a chamada cross-origin.
 - [x] Corrigir paginação dos perfis com `.range()` e ordenação estável; a listagem Auth agora percorre até 100 páginas de 1.000 usuários e falha explicitamente se exceder 100.000, sem apresentar resultado truncado (commit `9dbe48732d2c53a8585783e227ab90e6380919f3`).
-- [x] Revisar os dois registros de auditoria: o trigger gera evento técnico genérico (`UPDATE`, ator nulo sob service role) e a Edge Function gera evento semântico atribuído ao administrador (`missionary_account_suspended/reactivated`). São registros complementares, não duplicação idêntica; manter ambos preserva trilha de banco e autoria da ação.
+- [x] Revisar os dois registros de auditoria da gestão de contas: o trigger gera evento técnico genérico (`UPDATE`, ator nulo sob service role) e a Edge Function gera evento semântico atribuído ao administrador (`missionary_account_suspended/reactivated`). São registros complementares, não duplicação idêntica; manter ambos preserva trilha de banco e autoria da ação.
+- [x] Corrigir a interface de apoios intermediados para criar primeiro como `pledged` e, se o recurso já tiver sido recebido, confirmar em uma segunda operação que aciona o histórico `pledged -> confirmed` (commit `a36f0fb0b6039161939b97761e8fe97f9aa07569`).
+- [ ] Fechar a brecha residual de inserção direta de apoio intermediado já como `confirmed`: a política SQL atual permite esse estado no INSERT administrativo e o trigger de auditoria só registra UPDATE. Criar migration para restringir INSERT a `pledged` ou auditar INSERT confirmado; validar em ambiente isolado antes de aplicar.
 - [ ] Confirmar a variável `APP_ORIGIN` nos secrets da Edge Function antes do deploy; usar apenas origens exatas, sem curingas. Origem estável do Preview atual documentada acima; domínios oficiais já estão no código. Não configurar segredo nem implantar a função sem autorização específica.
 - [x] Endurecer suspensão/reativação contra solicitações concorrentes: após ban Auth na suspensão, reconfirma o estado do perfil e remove o ban se outra operação tiver reativado; na reativação, não reaplica ban se outra solicitação já concluiu a ativação (commit `96429d3bc1d52d705f29fdccb898b0d78ca45b2f`).
 - [ ] Revisar configuração de schemas expostos pela Data API.
@@ -130,5 +132,6 @@
 - Commit de paginação: `9dbe48732d2c53a8585783e227ab90e6380919f3`; CI/Preview do commit funcional serão validados no próximo ciclo.
 - Commit de concorrência/CORS: `96429d3bc1d52d705f29fdccb898b0d78ca45b2f`; Preview READY; CI validado no commit seguinte.
 - Commit de checklist/concorrência: `d8dce08d154550036fc641cf9e6a67c1592dcd6d`; CI push e pull_request aprovados (runs `47909946717` e `47909959370`); job `quality` aprovou instalação, lint e build; Preview READY (deployment `dpl_ADyHqVea5zGi7rZp2kHnHdZnX4mg`).
+- Commit `a36f0fb0b6039161939b97761e8fe97f9aa07569`: correção da confirmação inicial de apoio intermediado na interface; CI e Preview ainda aguardam validação.
 - Teste autenticado da nova gestão de contas: pendente; Edge Function ainda não foi implantada no Supabase para preservar o ambiente ativo e manter custo zero. Não foi possível validar as rotas do Preview pelo navegador de inspeção nesta sessão.
 - Produção: não publicada
