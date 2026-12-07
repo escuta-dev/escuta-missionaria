@@ -13,8 +13,10 @@
 - [x] Rotas `/`, `/login`, `/missionario` e `/admin` responderam HTTP 200 no Preview.
 - [x] Fluxo real de convite, e-mail, definição de senha e acesso ao painel foi confirmado pelo responsável.
 - [x] Teste visual autenticado dos menus e navegação pelo responsável (confirmação do responsável em 2026-12-07).
-- [ ] Validar CI do commit `56808434e6a04ce1034bf26aa6bedaca75490897`; ainda não há execução Actions associada ao SHA.
-- [ ] Validar Preview do commit `56808434e6a04ce1034bf26aa6bedaca75490897`; deployment Vercel está BUILDING.
+- [x] CI do commit funcional `56808434e6a04ce1034bf26aa6bedaca75490897` passou no GitHub Actions (run `47909050271`, evento pull_request).
+- [x] Preview Vercel do commit funcional `56808434e6a04ce1034bf26aa6bedaca75490897` está READY (deployment `dpl_5EangokGKJ5f6t7PVzrUNs7yvFvP`).
+- [ ] Aguardar CI do commit de checklist `e5aa36fbe18a3fb8662ac62de6696dc66ee33994` (runs `47909207728` push e `47909222996` pull_request em andamento).
+- [ ] Aguardar Preview do commit de checklist `e5aa36fbe18a3fb8662ac62de6696dc66ee33994` (deployment `dpl_FVuDczFdo33UrWShNaStMyGn5q75` BUILDING).
 
 ## Marco 1 — Navegação e experiência
 
@@ -120,6 +122,7 @@
 - Vercel Preview: READY (deployment `dpl_FB3euCLPhaYyY3914priAfpR9cJK`)
 - Revisão adicional: reativação ajustada para remover o ban de Auth mantendo o perfil suspenso até a atualização condicional; em caso de falha, tenta restaurar o ban (commit `203fb45a580585f2d4764217f4d3751b70a95849`).
 - Revisão de segurança da gestão de contas em 2026-12-07: identificada e corrigida no código a ordem de suspensão (RLS antes do ban Auth); CORS/APP_ORIGIN, paginação e duplicidade de auditoria permanecem como pontos de validação/ajuste.
-- Commit de revisão: `56808434e6a04ce1034bf26aa6bedaca75490897`; CI ainda sem execução associada e Preview BUILDING no momento do registro.
+- Commit funcional da revisão: `56808434e6a04ce1034bf26aa6bedaca75490897`; CI PR aprovado (run `47909050271`) e Preview READY (deployment `dpl_5EangokGKJ5f6t7PVzrUNs7yvFvP`).
+- Commit de checklist: `e5aa36fbe18a3fb8662ac62de6696dc66ee33994`; CI push/PR e Preview estavam em andamento no último registro.
 - Teste autenticado da nova gestão de contas: pendente; Edge Function ainda não foi implantada no Supabase para preservar o ambiente ativo e manter custo zero.
 - Produção: não publicada
