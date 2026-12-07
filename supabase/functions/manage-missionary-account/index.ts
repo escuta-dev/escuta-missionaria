@@ -126,17 +126,25 @@ Deno.serve(async (req) => {
         return reply(req, 500, { error: "A suspensão não foi concluída. Tente novamente." });
       }
     } else {
+      // Remove o ban primeiro, mantendo o perfil suspenso até a conclusão.
+      // As políticas RLS continuam bloqueando o missionário durante esta etapa.
+      const { error: unbanError } = await admin.auth.admin.updateUserById(targetId, { ban_duration: "none" });
+      if (unbanError) {
+        console.error("Falha ao remover bloqueio Auth:", unbanError.message);
+        return reply(req, 500, { error: "Não foi possível reativar o acesso." });
+      }
+
       const { data: changedProfile, error: profileError } = await admin.from("profiles")
         .update({ account_status: "active" }).eq("id", targetId).eq("account_status", currentStatus).select("id").maybeSingle();
       if (profileError || !changedProfile) {
-        console.error("Falha ao reativar perfil:", profileError.code);
-        return reply(req, 500, { error: "Não foi possível reativar a conta." });
-      }
-      const { error: unbanError } = await admin.auth.admin.updateUserById(targetId, { ban_duration: "none" });
-      if (unbanError) {
-        await admin.from("profiles").update({ account_status: "suspended" }).eq("id", targetId);
-        console.error("Falha ao remover bloqueio Auth:", unbanError.message);
-        return reply(req, 500, { error: "A reativação não foi concluída. A conta permanece suspensa." });
+        const { error: rollbackError } = await admin.auth.admin.updateUserById(targetId, { ban_duration: "876000h" });
+        console.error("Falha ao reativar perfil:", profileError?.code);
+        if (rollbackError) console.error("Falha crítica ao restaurar bloqueio Auth:", rollbackError.message);
+        return reply(req, 500, {
+          error: rollbackError
+            ? "Falha ao concluir a reativação e ao restaurar o bloqueio. Intervenção técnica necessária."
+            : "Não foi possível concluir a reativação. A conta permanece suspensa.",
+        });
       }
     }
 
