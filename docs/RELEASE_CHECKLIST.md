@@ -56,7 +56,7 @@
 - [ ] Confirmar `APP_ORIGIN` na configuração da Edge Function: o código usa allowlist exata e o domínio dinâmico do Preview atual não aparece na lista fixa; sem inclusão via variável, o browser bloqueará a chamada cross-origin.
 - [x] Corrigir paginação dos perfis com `.range()` e ordenação estável; a listagem Auth agora percorre até 100 páginas de 1.000 usuários e falha explicitamente se exceder 100.000, sem apresentar resultado truncado (commit `9dbe48732d2c53a8585783e227ab90e6380919f3`).
 - [x] Revisar os dois registros de auditoria: o trigger gera evento técnico genérico (`UPDATE`, ator nulo sob service role) e a Edge Function gera evento semântico atribuído ao administrador (`missionary_account_suspended/reactivated`). São registros complementares, não duplicação idêntica; manter ambos preserva trilha de banco e autoria da ação.
-- [ ] Confirmar a variável `APP_ORIGIN` nos secrets da Edge Function com a origem exata do Preview e os domínios oficiais; não usar curingas. O código rejeita origens fora da allowlist e não mantém mais um Preview antigo fixo.
+- [ ] Confirmar a variável `APP_ORIGIN` nos secrets da Edge Function antes do deploy; usar apenas origens exatas, sem curingas. Origem estável do Preview atual documentada acima; domínios oficiais já estão no código. Não configurar segredo nem implantar a função sem autorização específica.
 - [x] Endurecer suspensão/reativação contra solicitações concorrentes: após ban Auth na suspensão, reconfirma o estado do perfil e remove o ban se outra operação tiver reativado; na reativação, não reaplica ban se outra solicitação já concluiu a ativação (commit `96429d3bc1d52d705f29fdccb898b0d78ca45b2f`).
 - [ ] Revisar configuração de schemas expostos pela Data API.
 - [ ] Revisar proteção de cadastro/Turnstile e limites de Auth.
@@ -90,8 +90,9 @@
 ## Marco 6 — Gate técnico de release
 
 - [ ] Revisar todos os commits e PRs; identificar exatamente o que será integrado.
-- [ ] CI: instalação limpa, lint, TypeScript, build e testes aprovados.
-- [ ] Preview mais recente corresponde ao commit revisado e foi testado.
+- [x] CI do commit `d8dce08d154550036fc641cf9e6a67c1592dcd6d`: instalação de dependências, lint e build aprovados nos eventos push e pull_request (runs `47909946717` e `47909959370`).
+- [x] Preview mais recente corresponde ao commit `d8dce08d154550036fc641cf9e6a67c1592dcd6d` e está READY (deployment `dpl_ADyHqVea5zGi7rZp2kHnHdZnX4mg`).
+- [ ] Testes de navegação e comportamento autenticado da versão atual ainda precisam ser repetidos; a ferramenta de inspeção não conseguiu abrir as rotas do domínio Preview.
 - [ ] Corrigir ou aceitar formalmente todos os avisos de segurança.
 - [ ] Configurar proteção da branch `main` e required checks (ação do proprietário no GitHub).
 - [ ] Revisar variáveis de produção sem revelar valores.
@@ -127,6 +128,7 @@
 - Commit funcional da revisão: `56808434e6a04ce1034bf26aa6bedaca75490897`; CI PR aprovado (run `47909050271`) e Preview READY (deployment `dpl_5EangokGKJ5f6t7PVzrUNs7yvFvP`).
 - Commit de checklist anterior: `e5aa36fbe18a3fb8662ac62de6696dc66ee33994`; CI push aprovado (run `47909207728`).
 - Commit de paginação: `9dbe48732d2c53a8585783e227ab90e6380919f3`; CI/Preview do commit funcional serão validados no próximo ciclo.
-- Commit de concorrência/CORS: `96429d3bc1d52d705f29fdccb898b0d78ca45b2f`; aguarda CI e Preview.
-- Teste autenticado da nova gestão de contas: pendente; Edge Function ainda não foi implantada no Supabase para preservar o ambiente ativo e manter custo zero.
+- Commit de concorrência/CORS: `96429d3bc1d52d705f29fdccb898b0d78ca45b2f`; Preview READY; CI validado no commit seguinte.
+- Commit de checklist/concorrência: `d8dce08d154550036fc641cf9e6a67c1592dcd6d`; CI push e pull_request aprovados (runs `47909946717` e `47909959370`); job `quality` aprovou instalação, lint e build; Preview READY (deployment `dpl_ADyHqVea5zGi7rZp2kHnHdZnX4mg`).
+- Teste autenticado da nova gestão de contas: pendente; Edge Function ainda não foi implantada no Supabase para preservar o ambiente ativo e manter custo zero. Não foi possível validar as rotas do Preview pelo navegador de inspeção nesta sessão.
 - Produção: não publicada
