@@ -32,11 +32,12 @@
 - [x] Implementar suspensão/inativação reversível na Edge Function (código; aguarda deploy/teste em Supabase de desenvolvimento).
 - [x] Implementar reativação na Edge Function (código; aguarda deploy/teste em Supabase de desenvolvimento).
 - [ ] Implementar exclusão permanente somente com confirmação explícita.
-- [ ] Proteger a própria conta administrativa e o último administrador.
+- [x] Impedir que um administrador altere a própria conta pela gestão de missionários (proteção no código).
+- [ ] Proteger o último administrador caso exista futuramente gestão de contas administrativas (fora do escopo desta tela).
 - [ ] Definir tratamento de dados relacionados, arquivos e sessões.
 - [x] Implementar registro de suspensão/reativação em `audit_logs` (código; aguarda teste).
 - [x] Manter operações privilegiadas exclusivamente no servidor/Edge Function (implementado no código; validar no ambiente de desenvolvimento).
-- [ ] Testar listagem, suspensão, reativação e auditoria no Preview com contas sintéticas (depende de branch Supabase de desenvolvimento).
+- [ ] Testar listagem, suspensão, reativação e auditoria com contas sintéticas. Com a decisão de custo zero, este teste de backend fica aguardando um ambiente isolado gratuito; não executar no Supabase ativo.
 
 ## Marco 3 — Segurança e isolamento
 
@@ -45,7 +46,8 @@
 - [ ] Testar missionário A tentando ler/alterar dados do missionário B.
 - [ ] Revisar RLS e grants de tabelas e Storage.
 - [ ] Confirmar que nenhuma chave privilegiada é enviada ao cliente.
-- [ ] Confirmar comportamento de contas suspensas e sessões existentes.
+- [x] Revisar que as políticas RLS deixam de reconhecer missionários com `account_status = 'suspended'` (bloqueio de acesso a dados no banco).
+- [ ] Testar comportamento de contas suspensas e sessões existentes em integração real.
 - [ ] Revisar configuração de schemas expostos pela Data API.
 - [ ] Revisar proteção de cadastro/Turnstile e limites de Auth.
 
@@ -110,5 +112,6 @@
 - Commit de Preview verificado: `169ff42b26ccc94c32c2b4d65aef37e1f943256e`
 - CI GitHub Actions: aprovado (run `47903525673`, 2026-12-07)
 - Vercel Preview: READY (deployment `dpl_FB3euCLPhaYyY3914priAfpR9cJK`)
+- Revisão adicional: reativação ajustada para remover o ban de Auth mantendo o perfil suspenso até a atualização condicional; em caso de falha, tenta restaurar o ban (commit `203fb45a580585f2d4764217f4d3751b70a95849`).
 - Teste autenticado da nova gestão de contas: pendente; Edge Function ainda não foi implantada no Supabase para preservar o ambiente ativo e manter custo zero.
 - Produção: não publicada
