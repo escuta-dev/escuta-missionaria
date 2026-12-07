@@ -61,6 +61,7 @@
 - [ ] Confirmar a variável `APP_ORIGIN` nos secrets da Edge Function antes do deploy; usar apenas origens exatas, sem curingas. Origem estável do Preview atual documentada acima; domínios oficiais já estão no código. Não configurar segredo nem implantar a função sem autorização específica.
 - [x] Endurecer suspensão/reativação contra solicitações concorrentes: após ban Auth na suspensão, reconfirma o estado do perfil e remove o ban se outra operação tiver reativado; na reativação, não reaplica ban se outra solicitação já concluiu a ativação (commit `96429d3bc1d52d705f29fdccb898b0d78ca45b2f`).
 - [ ] Revisar configuração de schemas expostos pela Data API.
+- [ ] Corrigir achados de performance do Supabase Advisors: 3 FKs sem índice nas tabelas de apoios/eventos; 4 políticas com reavaliação de `auth.uid()` por linha; revisar as 19 ocorrências de políticas permissivas sobrepostas e os 5 índices marcados como não utilizados antes de qualquer remoção. Não são alertas de saúde operacional; tratar em migration validada.
 - [ ] Aplicar a migration corretiva das políticas de INSERT de apoios somente após teste isolado; não aplicar diretamente no projeto Supabase ativo.
 - [ ] Revisar proteção de cadastro/Turnstile e limites de Auth.
 
@@ -97,6 +98,7 @@
 - [x] Preview mais recente corresponde ao commit `d8dce08d154550036fc641cf9e6a67c1592dcd6d` e está READY (deployment `dpl_ADyHqVea5zGi7rZp2kHnHdZnX4mg`).
 - [ ] Testes de navegação e comportamento autenticado da versão atual ainda precisam ser repetidos; a ferramenta de inspeção não conseguiu abrir as rotas do domínio Preview.
 - [ ] Corrigir ou aceitar formalmente todos os avisos de segurança.
+- [x] Consultar Supabase Advisors em 2026-12-07: saúde sem achados; segurança com um aviso `auth_leaked_password_protection` (proteção contra senhas vazadas desativada no plano Free, já documentada); performance com achados descritos no Marco 3.
 - [ ] Configurar proteção da branch `main` e required checks (ação do proprietário no GitHub).
 - [ ] Revisar variáveis de produção sem revelar valores.
 - [ ] Confirmar domínio, URLs de Auth e redirecionamentos de produção.
