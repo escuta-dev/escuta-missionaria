@@ -8,7 +8,8 @@
 - [x] Permanecer na branch `feat/admin-missionary-hub`.
 - [x] PR #2 permanece aberto como Draft; sem merge.
 - [x] CI do commit `81213047dd8a251e9bae9d4f431933ee8d577364` passou.
-- [x] Preview Vercel do commit está READY.
+- [x] CI do commit mais recente `169ff42b26ccc94c32c2b4d65aef37e1f943256e` passou em 2026-12-07 (GitHub Actions run `47903525673`).
+- [x] Preview Vercel do commit mais recente `169ff42b26ccc94c32c2b4d65aef37e1f943256e` está READY.
 - [x] Rotas `/`, `/login`, `/missionario` e `/admin` responderam HTTP 200 no Preview.
 - [x] Fluxo real de convite, e-mail, definição de senha e acesso ao painel foi confirmado pelo responsável.
 - [x] Teste visual autenticado dos menus e navegação pelo responsável (confirmação do responsável em 2026-12-07).
@@ -106,7 +107,8 @@
 ## Registro de validação
 
 - Data: 2026-12-07
-- Commit de Preview verificado: `81213047dd8a251e9bae9d4f431933ee8d577364`
-- CI: aprovado
-- Vercel Preview: READY
+- Commit de Preview verificado: `169ff42b26ccc94c32c2b4d65aef37e1f943256e`
+- CI GitHub Actions: aprovado (run `47903525673`, 2026-12-07)
+- Vercel Preview: READY (deployment `dpl_FB3euCLPhaYyY3914priAfpR9cJK`)
+- Teste autenticado da nova gestão de contas: pendente; Edge Function ainda não foi implantada no Supabase para preservar o ambiente ativo e manter custo zero.
 - Produção: não publicada
