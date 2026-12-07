@@ -1,0 +1,112 @@
+# Checklist de desenvolvimento e publicação — Escuta Missionária
+
+> Documento mestre de acompanhamento. Atualizar os itens somente após validação observável.
+> Regra de release: nenhuma alteração é integrada à `main` ou publicada em produção sem autorização explícita do responsável.
+
+## Marco 0 — Base de desenvolvimento e Preview
+
+- [x] Permanecer na branch `feat/admin-missionary-hub`.
+- [x] PR #2 permanece aberto como Draft; sem merge.
+- [x] CI do commit `81213047dd8a251e9bae9d4f431933ee8d577364` passou.
+- [x] Preview Vercel do commit está READY.
+- [x] Rotas `/`, `/login`, `/missionario` e `/admin` responderam HTTP 200 no Preview.
+- [x] Fluxo real de convite, e-mail, definição de senha e acesso ao painel foi confirmado pelo responsável.
+- [ ] Teste visual autenticado dos menus e navegação pelo responsável.
+
+## Marco 1 — Navegação e experiência
+
+- [ ] Administrador: logo/nome retorna a `/admin`.
+- [ ] Administrador: link “Menu principal” retorna a `/admin`.
+- [ ] Missionário: logo/nome retorna a `/missionario`.
+- [ ] Missionário: link “Menu principal” retorna a `/missionario`.
+- [ ] Conferir navegação entre acompanhamento, apoios e relatórios.
+- [ ] Conferir layout em desktop e celular.
+- [ ] Confirmar ausência de páginas em branco ou erros visíveis.
+
+## Marco 2 — Gestão administrativa de contas
+
+- [ ] Revisar modelo de dados e vínculos antes de implementar.
+- [ ] Criar área de gestão de missionários, se ainda não existir.
+- [ ] Listar contas e estado de acesso sem expor dados desnecessários.
+- [ ] Implementar suspensão/inativação reversível.
+- [ ] Implementar reativação.
+- [ ] Implementar exclusão permanente somente com confirmação explícita.
+- [ ] Proteger a própria conta administrativa e o último administrador.
+- [ ] Definir tratamento de dados relacionados, arquivos e sessões.
+- [ ] Registrar ações administrativas em auditoria.
+- [ ] Manter operações privilegiadas exclusivamente no servidor/Edge Function.
+- [ ] Testar todas as ações no Preview com contas sintéticas.
+
+## Marco 3 — Segurança e isolamento
+
+- [ ] Testar acesso sem sessão.
+- [ ] Testar missionário tentando acessar rotas administrativas.
+- [ ] Testar missionário A tentando ler/alterar dados do missionário B.
+- [ ] Revisar RLS e grants de tabelas e Storage.
+- [ ] Confirmar que nenhuma chave privilegiada é enviada ao cliente.
+- [ ] Confirmar comportamento de contas suspensas e sessões existentes.
+- [ ] Revisar configuração de schemas expostos pela Data API.
+- [ ] Revisar proteção de cadastro/Turnstile e limites de Auth.
+
+## Marco 4 — Testes funcionais de ponta a ponta
+
+- [x] Cadastro, aprovação, convite e primeiro acesso (um caso validado).
+- [ ] Rejeição de cadastro.
+- [ ] Login, logout e recuperação de senha.
+- [ ] Perfil do missionário.
+- [ ] Relatórios trimestrais: rascunho, envio, revisão e complementação.
+- [ ] Upload, visualização e remoção de anexos.
+- [ ] Acompanhamento administrativo.
+- [ ] Apoios e relatórios administrativos.
+- [ ] Teste de isolamento entre dois missionários sintéticos.
+- [ ] Teste de conta suspensa/inativada.
+
+## Marco 5 — Privacidade, operação e recuperação
+
+- [ ] Responsável/controlador e identificação pública definidos.
+- [ ] Canal de contato para privacidade/titulares definido.
+- [ ] Aviso de Privacidade revisado e aprovado.
+- [ ] Bases legais e tratamento de dados sensíveis avaliados com orientação adequada.
+- [ ] Prazos de retenção definidos para contas, relatórios, anexos, logs e backups.
+- [ ] Política sobre dados de crianças/adolescentes definida; padrão até decisão: não coletar dados identificáveis.
+- [ ] Backup externo criptografado configurado.
+- [ ] Restauração de backup testada e documentada.
+- [ ] Limitações do plano Supabase e alertas de segurança documentados.
+- [ ] SMTP, templates, SPF, DKIM e DMARC confirmados.
+
+## Marco 6 — Gate técnico de release
+
+- [ ] Revisar todos os commits e PRs; identificar exatamente o que será integrado.
+- [ ] CI: instalação limpa, lint, TypeScript, build e testes aprovados.
+- [ ] Preview mais recente corresponde ao commit revisado e foi testado.
+- [ ] Corrigir ou aceitar formalmente todos os avisos de segurança.
+- [ ] Configurar proteção da branch `main` e required checks (ação do proprietário no GitHub).
+- [ ] Revisar variáveis de produção sem revelar valores.
+- [ ] Confirmar domínio, URLs de Auth e redirecionamentos de produção.
+- [ ] Revisar monitoramento, logs e plano de rollback.
+- [ ] Responsável autoriza explicitamente merge e publicação.
+
+## Marco 7 — Publicação autorizada
+
+- [ ] Merge autorizado para `main`.
+- [ ] Deploy de produção autorizado e executado.
+- [ ] Smoke test no domínio oficial: cadastro, login, aprovação e fluxo principal.
+- [ ] Verificar logs de erro após publicação.
+- [ ] Confirmar funcionamento ao responsável.
+- [ ] Registrar commit, data, URL e plano de rollback.
+
+## Dependências do responsável
+
+- [ ] Fazer o teste visual autenticado do menu admin e do menu missionário no Preview.
+- [ ] Informar decisões pendentes de privacidade, controlador, canal de contato e retenção.
+- [ ] Escolher/autorizar destino e custo de backup externo, se houver.
+- [ ] Salvar regra de proteção da branch `main` no GitHub, pois requer permissão administrativa do proprietário.
+- [ ] Autorizar explicitamente o merge e a publicação quando todos os gates estiverem concluídos.
+
+## Registro de validação
+
+- Data: 2026-12-07
+- Commit de Preview verificado: `81213047dd8a251e9bae9d4f431933ee8d577364`
+- CI: aprovado
+- Vercel Preview: READY
+- Produção: não publicada
