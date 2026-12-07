@@ -56,7 +56,8 @@
 - [ ] Confirmar `APP_ORIGIN` na configuração da Edge Function: o código usa allowlist exata e o domínio dinâmico do Preview atual não aparece na lista fixa; sem inclusão via variável, o browser bloqueará a chamada cross-origin.
 - [x] Corrigir paginação dos perfis com `.range()` e ordenação estável; a listagem Auth agora percorre até 100 páginas de 1.000 usuários e falha explicitamente se exceder 100.000, sem apresentar resultado truncado (commit `9dbe48732d2c53a8585783e227ab90e6380919f3`).
 - [x] Revisar os dois registros de auditoria: o trigger gera evento técnico genérico (`UPDATE`, ator nulo sob service role) e a Edge Function gera evento semântico atribuído ao administrador (`missionary_account_suspended/reactivated`). São registros complementares, não duplicação idêntica; manter ambos preserva trilha de banco e autoria da ação.
-- [ ] Confirmar a variável `APP_ORIGIN` nos secrets da Edge Function com a origem exata do Preview e os domínios oficiais; não usar curingas. O código rejeita origens fora da allowlist.
+- [ ] Confirmar a variável `APP_ORIGIN` nos secrets da Edge Function com a origem exata do Preview e os domínios oficiais; não usar curingas. O código rejeita origens fora da allowlist e não mantém mais um Preview antigo fixo.
+- [x] Endurecer suspensão/reativação contra solicitações concorrentes: após ban Auth na suspensão, reconfirma o estado do perfil e remove o ban se outra operação tiver reativado; na reativação, não reaplica ban se outra solicitação já concluiu a ativação (commit `96429d3bc1d52d705f29fdccb898b0d78ca45b2f`).
 - [ ] Revisar configuração de schemas expostos pela Data API.
 - [ ] Revisar proteção de cadastro/Turnstile e limites de Auth.
 
@@ -125,6 +126,7 @@
 - Revisão de segurança da gestão de contas em 2026-12-07: corrigida a ordem de suspensão (RLS antes do ban Auth); paginação de perfis/Auth implementada; auditoria revisada e mantida em dois níveis complementares. CORS/APP_ORIGIN ainda depende de configuração/validação no ambiente Supabase.
 - Commit funcional da revisão: `56808434e6a04ce1034bf26aa6bedaca75490897`; CI PR aprovado (run `47909050271`) e Preview READY (deployment `dpl_5EangokGKJ5f6t7PVzrUNs7yvFvP`).
 - Commit de checklist anterior: `e5aa36fbe18a3fb8662ac62de6696dc66ee33994`; CI push aprovado (run `47909207728`).
-- Commit de paginação: `9dbe48732d2c53a8585783e227ab90e6380919f3`; aguarda CI e Preview.
+- Commit de paginação: `9dbe48732d2c53a8585783e227ab90e6380919f3`; CI/Preview do commit funcional serão validados no próximo ciclo.
+- Commit de concorrência/CORS: `96429d3bc1d52d705f29fdccb898b0d78ca45b2f`; aguarda CI e Preview.
 - Teste autenticado da nova gestão de contas: pendente; Edge Function ainda não foi implantada no Supabase para preservar o ambiente ativo e manter custo zero.
 - Produção: não publicada
