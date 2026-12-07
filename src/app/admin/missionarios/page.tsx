@@ -110,11 +110,11 @@ export default function AdminMissionariesPage() {
         <label htmlFor="missionary-search" style={{ display: "block", margin: "18px 0 8px", fontWeight: 600 }}>Buscar por nome, e-mail ou localização</label>
         <input
           id="missionary-search"
-          className="form-input"
+          className="auth-form"
           value={search}
           onChange={(event) => setSearch(event.target.value)}
           placeholder="Digite para filtrar..."
-          style={{ width: "100%", maxWidth: "520px", marginBottom: "20px" }}
+          style={{ width: "100%", maxWidth: "520px", marginBottom: "20px", border: "1px solid #dce2e5", borderRadius: "8px", padding: "13px", outline: "none" }}
         />
         {loading ? <p>Carregando contas...</p> : error ? null : filteredAccounts.length === 0 ? (
           <div className="empty-state">{accounts.length === 0 ? "Nenhuma conta de missionário encontrada." : "Nenhuma conta corresponde à busca."}</div>
