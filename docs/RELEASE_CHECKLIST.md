@@ -13,6 +13,8 @@
 - [x] Rotas `/`, `/login`, `/missionario` e `/admin` responderam HTTP 200 no Preview.
 - [x] Fluxo real de convite, e-mail, definição de senha e acesso ao painel foi confirmado pelo responsável.
 - [x] Teste visual autenticado dos menus e navegação pelo responsável (confirmação do responsável em 2026-12-07).
+- [ ] Validar CI do commit `56808434e6a04ce1034bf26aa6bedaca75490897`; ainda não há execução Actions associada ao SHA.
+- [ ] Validar Preview do commit `56808434e6a04ce1034bf26aa6bedaca75490897`; deployment Vercel está BUILDING.
 
 ## Marco 1 — Navegação e experiência
 
@@ -30,6 +32,7 @@
 - [x] Criar área de gestão de missionários em `/admin/missionarios` (código no Preview; validar após publicação da função no ambiente de desenvolvimento).
 - [x] Implementar listagem de contas e estado de acesso via Edge Function (código; aguarda deploy/teste em Supabase de desenvolvimento).
 - [x] Implementar suspensão/inativação reversível na Edge Function (código; aguarda deploy/teste em Supabase de desenvolvimento).
+- [x] Revisar a ordem da suspensão: agora o perfil é marcado como suspenso (bloqueio RLS) antes do ban no Auth; se o ban falhar, tenta restaurar o perfil ativo. Alteração no commit `56808434e6a04ce1034bf26aa6bedaca75490897`; aguarda CI e teste isolado.
 - [x] Implementar reativação na Edge Function (código; aguarda deploy/teste em Supabase de desenvolvimento).
 - [ ] Implementar exclusão permanente somente com confirmação explícita.
 - [x] Impedir que um administrador altere a própria conta pela gestão de missionários (proteção no código).
@@ -48,6 +51,9 @@
 - [ ] Confirmar que nenhuma chave privilegiada é enviada ao cliente.
 - [x] Revisar que as políticas RLS deixam de reconhecer missionários com `account_status = 'suspended'` (bloqueio de acesso a dados no banco).
 - [ ] Testar comportamento de contas suspensas e sessões existentes em integração real.
+- [ ] Confirmar `APP_ORIGIN` na configuração da Edge Function: o código usa allowlist exata e o domínio dinâmico do Preview atual não aparece na lista fixa; sem inclusão via variável, o browser bloqueará a chamada cross-origin.
+- [ ] Corrigir/validar paginação da listagem: a consulta de perfis usa o limite padrão do PostgREST e a busca Auth está limitada a 20 páginas; acima desses limites, a lista pode ficar incompleta.
+- [ ] Revisar auditoria duplicada: atualização de `profiles` gera evento genérico pelo trigger com `actor_id` nulo no service role, além do evento específico atribuído ao administrador pela Edge Function.
 - [ ] Revisar configuração de schemas expostos pela Data API.
 - [ ] Revisar proteção de cadastro/Turnstile e limites de Auth.
 
@@ -113,5 +119,7 @@
 - CI GitHub Actions: aprovado (run `47903525673`, 2026-12-07)
 - Vercel Preview: READY (deployment `dpl_FB3euCLPhaYyY3914priAfpR9cJK`)
 - Revisão adicional: reativação ajustada para remover o ban de Auth mantendo o perfil suspenso até a atualização condicional; em caso de falha, tenta restaurar o ban (commit `203fb45a580585f2d4764217f4d3751b70a95849`).
+- Revisão de segurança da gestão de contas em 2026-12-07: identificada e corrigida no código a ordem de suspensão (RLS antes do ban Auth); CORS/APP_ORIGIN, paginação e duplicidade de auditoria permanecem como pontos de validação/ajuste.
+- Commit de revisão: `56808434e6a04ce1034bf26aa6bedaca75490897`; CI ainda sem execução associada e Preview BUILDING no momento do registro.
 - Teste autenticado da nova gestão de contas: pendente; Edge Function ainda não foi implantada no Supabase para preservar o ambiente ativo e manter custo zero.
 - Produção: não publicada
