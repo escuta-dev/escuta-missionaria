@@ -61,22 +61,53 @@ Deno.serve(async (req) => {
     const action = String(body.action ?? "list");
 
     if (action === "list") {
-      const { data: profiles, error: profilesError } = await admin
-        .from("profiles")
-        .select("id,full_name,account_status,created_at,missionaries(id,country,state,city)")
-        .eq("role", "missionary")
-        .order("full_name", { ascending: true });
-      if (profilesError || !profiles) return reply(req, 500, { error: "Não foi possível carregar as contas." });
+      // Pagina perfis explicitamente: o limite padrão do PostgREST não pode
+      // determinar quantas contas administrativas aparecem na tela.
+      const profilePageSize = 1000;
+      const profiles: Array<{
+        id: string;
+        full_name: string;
+        account_status: "pending" | "active" | "suspended";
+        created_at: string;
+        missionaries: { id: string; country: string | null; state: string | null; city: string | null } | Array<{ id: string; country: string | null; state: string | null; city: string | null }> | null;
+      }> = [];
+      for (let offset = 0; ; offset += profilePageSize) {
+        const { data: page, error } = await admin
+          .from("profiles")
+          .select("id,full_name,account_status,created_at,missionaries(id,country,state,city)")
+          .eq("role", "missionary")
+          .order("full_name", { ascending: true })
+          .order("id", { ascending: true })
+          .range(offset, offset + profilePageSize - 1);
+        if (error || !page) {
+          console.error("Falha ao paginar perfis:", error?.code);
+          return reply(req, 500, { error: "Não foi possível carregar as contas." });
+        }
+        profiles.push(...page);
+        if (page.length < profilePageSize) break;
+      }
 
       const usersById = new Map<string, { email?: string }>();
-      for (let page = 1; page <= 20; page += 1) {
-        const { data, error } = await admin.auth.admin.listUsers({ page, perPage: 1000 });
+      const authPageSize = 1000;
+      const maxAuthPages = 100;
+      let authPaginationComplete = false;
+      for (let page = 1; page <= maxAuthPages; page += 1) {
+        const { data, error } = await admin.auth.admin.listUsers({ page, perPage: authPageSize });
         if (error) {
           console.error("Falha ao listar usuários Auth:", error.message);
           return reply(req, 500, { error: "Não foi possível carregar os dados de acesso." });
         }
         for (const user of data.users) usersById.set(user.id, { email: user.email });
-        if (data.users.length < 1000) break;
+        if (data.users.length < authPageSize) {
+          authPaginationComplete = true;
+          break;
+        }
+      }
+      // Não devolver uma lista aparentemente completa se o limite defensivo
+      // for atingido; isso evita ocultar silenciosamente contas antigas.
+      if (!authPaginationComplete) {
+        console.error("Paginação Auth excedeu o limite defensivo de 100.000 usuários.");
+        return reply(req, 503, { error: "A lista de contas excede o limite operacional. Solicite revisão técnica." });
       }
 
       const accounts = profiles.map((profile) => ({
