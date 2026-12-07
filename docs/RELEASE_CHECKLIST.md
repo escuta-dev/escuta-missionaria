@@ -11,22 +11,22 @@
 - [x] Preview Vercel do commit está READY.
 - [x] Rotas `/`, `/login`, `/missionario` e `/admin` responderam HTTP 200 no Preview.
 - [x] Fluxo real de convite, e-mail, definição de senha e acesso ao painel foi confirmado pelo responsável.
-- [ ] Teste visual autenticado dos menus e navegação pelo responsável.
+- [x] Teste visual autenticado dos menus e navegação pelo responsável (confirmação do responsável em 2026-12-07).
 
 ## Marco 1 — Navegação e experiência
 
-- [ ] Administrador: logo/nome retorna a `/admin`.
-- [ ] Administrador: link “Menu principal” retorna a `/admin`.
-- [ ] Missionário: logo/nome retorna a `/missionario`.
-- [ ] Missionário: link “Menu principal” retorna a `/missionario`.
+- [x] Administrador: logo/nome retorna a `/admin` (confirmado pelo responsável).
+- [x] Administrador: link “Menu principal” retorna a `/admin` (confirmado pelo responsável).
+- [x] Missionário: logo/nome retorna a `/missionario` (confirmado pelo responsável).
+- [x] Missionário: link “Menu principal” retorna a `/missionario` (confirmado pelo responsável).
 - [ ] Conferir navegação entre acompanhamento, apoios e relatórios.
 - [ ] Conferir layout em desktop e celular.
 - [ ] Confirmar ausência de páginas em branco ou erros visíveis.
 
 ## Marco 2 — Gestão administrativa de contas
 
-- [ ] Revisar modelo de dados e vínculos antes de implementar.
-- [ ] Criar área de gestão de missionários, se ainda não existir.
+- [x] Revisar modelo de dados e vínculos antes de implementar: status existente, RLS, Auth e dependências referenciadas.
+- [x] Criar área de gestão de missionários em `/admin/missionarios` (código no Preview; validar após publicação da função no ambiente de desenvolvimento).
 - [ ] Listar contas e estado de acesso sem expor dados desnecessários.
 - [ ] Implementar suspensão/inativação reversível.
 - [ ] Implementar reativação.
@@ -34,7 +34,7 @@
 - [ ] Proteger a própria conta administrativa e o último administrador.
 - [ ] Definir tratamento de dados relacionados, arquivos e sessões.
 - [ ] Registrar ações administrativas em auditoria.
-- [ ] Manter operações privilegiadas exclusivamente no servidor/Edge Function.
+- [x] Manter operações privilegiadas exclusivamente no servidor/Edge Function (implementado no código; validar no ambiente de desenvolvimento).
 - [ ] Testar todas as ações no Preview com contas sintéticas.
 
 ## Marco 3 — Segurança e isolamento
@@ -97,7 +97,7 @@
 
 ## Dependências do responsável
 
-- [ ] Fazer o teste visual autenticado do menu admin e do menu missionário no Preview.
+- [x] Fazer o teste visual autenticado do menu admin e do menu missionário no Preview.
 - [ ] Informar decisões pendentes de privacidade, controlador, canal de contato e retenção.
 - [ ] Escolher/autorizar destino e custo de backup externo, se houver.
 - [ ] Salvar regra de proteção da branch `main` no GitHub, pois requer permissão administrativa do proprietário.
