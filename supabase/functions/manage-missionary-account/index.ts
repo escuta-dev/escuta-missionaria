@@ -105,6 +105,9 @@ Deno.serve(async (req) => {
 
     const nextStatus = action === "suspend" ? "suspended" : "active";
     const currentStatus = target.account_status;
+    if (currentStatus !== "active" && currentStatus !== "suspended") {
+      return reply(req, 409, { error: "Esta conta ainda não está ativa e não pode ser suspensa ou reativada por esta ação." });
+    }
     if (currentStatus === nextStatus) {
       return reply(req, 200, { message: action === "suspend" ? "A conta já está suspensa." : "A conta já está ativa." });
     }
@@ -115,17 +118,17 @@ Deno.serve(async (req) => {
         console.error("Falha ao suspender acesso Auth:", banError.message);
         return reply(req, 500, { error: "Não foi possível suspender o acesso." });
       }
-      const { error: profileError } = await admin.from("profiles")
-        .update({ account_status: "suspended" }).eq("id", targetId).eq("account_status", currentStatus);
-      if (profileError) {
+      const { data: changedProfile, error: profileError } = await admin.from("profiles")
+        .update({ account_status: "suspended" }).eq("id", targetId).eq("account_status", currentStatus).select("id").maybeSingle();
+      if (profileError || !changedProfile) {
         await admin.auth.admin.updateUserById(targetId, { ban_duration: "none" });
         console.error("Falha ao atualizar status do perfil:", profileError.code);
         return reply(req, 500, { error: "A suspensão não foi concluída. Tente novamente." });
       }
     } else {
-      const { error: profileError } = await admin.from("profiles")
-        .update({ account_status: "active" }).eq("id", targetId).eq("account_status", currentStatus);
-      if (profileError) {
+      const { data: changedProfile, error: profileError } = await admin.from("profiles")
+        .update({ account_status: "active" }).eq("id", targetId).eq("account_status", currentStatus).select("id").maybeSingle();
+      if (profileError || !changedProfile) {
         console.error("Falha ao reativar perfil:", profileError.code);
         return reply(req, 500, { error: "Não foi possível reativar a conta." });
       }
