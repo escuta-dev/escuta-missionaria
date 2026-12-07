@@ -135,7 +135,9 @@
 - Commit de paginação: `9dbe48732d2c53a8585783e227ab90e6380919f3`; CI/Preview do commit funcional serão validados no próximo ciclo.
 - Commit de concorrência/CORS: `96429d3bc1d52d705f29fdccb898b0d78ca45b2f`; Preview READY; CI validado no commit seguinte.
 - Commit de checklist/concorrência: `d8dce08d154550036fc641cf9e6a67c1592dcd6d`; CI push e pull_request aprovados (runs `47909946717` e `47909959370`); job `quality` aprovou instalação, lint e build; Preview READY (deployment `dpl_ADyHqVea5zGi7rZp2kHnHdZnX4mg`).
-- Commit `a36f0fb0b6039161939b97761e8fe97f9aa07569`: correção da confirmação inicial de apoio intermediado na interface.
+- Commit `a36f0fb0b6039161939b97761e8fe97f9aa07569`: correção da confirmação inicial de apoio intermediado na interface; CI push/PR aprovados (runs `47910862711` e `47910877539`) e Preview READY (deployment `dpl_2xiUu8JbvXsFxybZ5x142uozKmJX`).
 - Commit `4adffb9c3d6a9e148ea4e4ad32833582b915e73a`: documentação das origens exatas exigidas em `APP_ORIGIN` para a futura implantação da função de gestão.
+- Commit `a4be0f8d96081a80a9f1123eaca17b27ecf25cdc`: CI push/PR aprovados (runs `47911049121` e `47911058749`).
+- Commit mais recente de documentação `f49dc0c16029b551ecd5168426859737fc505a51`: CI push em fila (run `47911172257`) e Preview em BUILDING no momento desta atualização; não marcar como validado até concluir.
 - Teste autenticado da nova gestão de contas: pendente; Edge Function ainda não foi implantada no Supabase para preservar o ambiente ativo e manter custo zero. Não foi possível validar as rotas do Preview pelo navegador de inspeção nesta sessão.
 - Produção: não publicada
