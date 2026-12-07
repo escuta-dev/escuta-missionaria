@@ -64,8 +64,26 @@ export default function AdminSupportPage(){
   if(!missionaryId){setError("Selecione um missionário.");return;}if(!Number.isFinite(value)||value<=0){setError("Informe um valor maior que zero.");return;}
   setSaving(true);const sb=getSupabase();const {data:auth}=await sb.auth.getUser();
   if(!auth.user){setError("Sua sessão expirou. Entre novamente.");setSaving(false);router.replace("/login");return;}
-  const {error:ie}=await sb.from("missionary_support_entries").insert({missionary_id:missionaryId,source_kind:"intermediated",entry_status:status,amount:value,source_name:source.trim()||"Escuta Missionária",support_date:supportDate,is_recurring:recurring,recurrence_interval:recurring?interval:null,description:description.trim()||null,recorded_by:auth.user.id});
-  if(ie){setError("Não foi possível registrar o apoio. Verifique os dados e tente novamente.");}else{setAmount("");setSource("");setDescription("");setRecurring(false);setSuccess("Apoio intermediado registrado.");await load();}
+  // Todo apoio intermediado nasce como comprometido. Se o recurso já foi
+  // recebido, a confirmação ocorre em uma segunda operação para disparar
+  // o trigger de auditoria da transição pledged -> confirmed.
+  const {data:created,error:ie}=await sb.from("missionary_support_entries").insert({missionary_id:missionaryId,source_kind:"intermediated",entry_status:"pledged",amount:value,source_name:source.trim()||"Escuta Missionária",support_date:supportDate,is_recurring:recurring,recurrence_interval:recurring?interval:null,description:description.trim()||null,recorded_by:auth.user.id}).select("id").single();
+  if(ie||!created){setError("Não foi possível registrar o apoio. Verifique os dados e tente novamente.");}
+  else{
+   let confirmed=true;
+   if(status==="confirmed"){
+    const {data:updated,error:confirmError}=await sb.from("missionary_support_entries")
+     .update({entry_status:"confirmed"}).eq("id",created.id).eq("entry_status","pledged").select("id").maybeSingle();
+    confirmed=!confirmError&&Boolean(updated);
+   }
+   setAmount("");setSource("");setDescription("");setRecurring(false);
+   if(status==="confirmed"&&!confirmed){
+    setError("O apoio foi registrado como comprometido, mas a confirmação não foi concluída. Use “Marcar como recebido” no histórico para concluir e registrar a auditoria.");
+   }else{
+    setSuccess(status==="confirmed"?"Apoio registrado e confirmação adicionada ao histórico.":"Apoio intermediado registrado como comprometido.");
+   }
+   await load();
+  }
   setSaving(false);
  }
  async function confirmPledged(entry:Entry){
