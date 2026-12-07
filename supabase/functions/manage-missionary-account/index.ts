@@ -4,7 +4,6 @@ const allowedOrigins = new Set([
   ...(Deno.env.get("APP_ORIGIN") ?? "").split(",").map((value) => value.trim()).filter(Boolean),
   "https://escutamissionaria.com.br",
   "https://www.escutamissionaria.com.br",
-  "https://escuta-missionaria-git-feat-admin-a1ec57-brunoricardofotos-1782.vercel.app",
 ]);
 
 function corsHeaders(req: Request) {
@@ -167,6 +166,19 @@ Deno.serve(async (req) => {
         }
         return reply(req, 500, { error: "Não foi possível bloquear o login. O status anterior foi restaurado." });
       }
+
+      // Reconfere o estado após a chamada externa para evitar deixar Auth
+      // bloqueado se uma reativação concorrente tiver concluído nesse intervalo.
+      const { data: confirmedProfile, error: confirmError } = await admin.from("profiles")
+        .select("account_status").eq("id", targetId).maybeSingle();
+      if (confirmError || confirmedProfile?.account_status !== "suspended") {
+        const { error: unbanError } = await admin.auth.admin.updateUserById(targetId, { ban_duration: "none" });
+        if (unbanError) {
+          console.error("Falha crítica ao reconciliar Auth após alteração concorrente:", unbanError.message);
+          return reply(req, 500, { error: "O estado da conta mudou durante a operação e o bloqueio Auth pode estar inconsistente. Intervenção técnica necessária." });
+        }
+        return reply(req, 409, { error: "O estado da conta mudou durante a operação. Atualize a lista." });
+      }
     } else {
       // Remove o ban primeiro, mantendo o perfil suspenso até a conclusão.
       // As políticas RLS continuam bloqueando o missionário durante esta etapa.
@@ -179,8 +191,15 @@ Deno.serve(async (req) => {
       const { data: changedProfile, error: profileError } = await admin.from("profiles")
         .update({ account_status: "active" }).eq("id", targetId).eq("account_status", currentStatus).select("id").maybeSingle();
       if (profileError || !changedProfile) {
-        const { error: rollbackError } = await admin.auth.admin.updateUserById(targetId, { ban_duration: "876000h" });
+        const { data: latestProfile, error: latestProfileError } = await admin.from("profiles")
+          .select("account_status").eq("id", targetId).maybeSingle();
         console.error("Falha ao reativar perfil:", profileError?.code);
+        // Outra solicitação pode ter concluído a reativação. Nesse caso, não
+        // reaplicar o ban e desfazer uma operação concorrente bem-sucedida.
+        if (!latestProfileError && latestProfile?.account_status === "active") {
+          return reply(req, 200, { message: "A conta já foi reativada por outra solicitação." });
+        }
+        const { error: rollbackError } = await admin.auth.admin.updateUserById(targetId, { ban_duration: "876000h" });
         if (rollbackError) console.error("Falha crítica ao restaurar bloqueio Auth:", rollbackError.message);
         return reply(req, 500, {
           error: rollbackError
