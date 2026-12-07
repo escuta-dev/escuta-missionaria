@@ -13,6 +13,13 @@ No Supabase Dashboard, em **Edge Functions > Secrets**, estão configurados os s
 - `APP_ORIGIN`
 - `INVITE_REDIRECT_URL`
 
+A nova função `manage-missionary-account` também depende de `APP_ORIGIN`. Antes de implantá-la, confirme que esse segredo contém a origem estável do Preview e os domínios oficiais, separados por vírgula, sem caminhos, barras finais ou curingas:
+- `https://escuta-missionaria-git-feat-admin-a1ec57-brunoricardofotos-1782.vercel.app`
+- `https://escutamissionaria.com.br`
+- `https://www.escutamissionaria.com.br`
+
+Não copie valores de secrets para o repositório nem para o chat. A Edge Function de gestão de contas ainda não foi implantada; esta configuração é uma dependência para o futuro teste autenticado.
+
 Os valores são específicos do Preview de homologação. Não os reutilize em produção sem atualizar para as origens definitivas.
 
 ## 2. Cloudflare Turnstile
