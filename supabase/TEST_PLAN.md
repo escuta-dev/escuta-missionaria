@@ -208,5 +208,7 @@ Ambiente: homologação Supabase `tadxnadthekahoftsdei`. Auditoria somente leitu
 - Autopromoção para admin: tentativa bloqueada pelo gatilho.
 - Imutabilidade da auditoria: logs sem privilégios de escrita para authenticated; eventos de suporte protegidos por políticas.
 - Hardening pendente: revogar INSERT de authenticated em `missionary_support_status_events` por migration e revalidar o gatilho.
-- Caminho positivo de perfil público: ainda requer registro sintético publicado com consentimento vigente para teste anônimo ponta a ponta.
+- Caminho positivo de perfil público: aprovado em transação com perfil sintético publicado e consentimento vigente; papel `anon` visualizou exatamente o registro sintético (`1` linha).
+- Revogação de consentimento: aprovada em transação separada; após inserir o evento sintético de revogação, o papel `anon` deixou de visualizar o perfil publicado (`0` linhas).
+- Os registros e eventos sintéticos dos dois testes foram revertidos com `ROLLBACK`; nenhum dado de teste permaneceu no banco.
 - Nenhuma alteração foi aplicada ao banco nesta auditoria.
