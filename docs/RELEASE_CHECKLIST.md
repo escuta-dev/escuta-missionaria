@@ -31,18 +31,18 @@
 ## Marco 2 — Gestão administrativa de contas
 
 - [x] Revisar modelo de dados e vínculos antes de implementar: status existente, RLS, Auth e dependências referenciadas.
-- [x] Criar área de gestão de missionários em `/admin/missionarios` (código no Preview; validar após publicação da função no ambiente de desenvolvimento).
-- [x] Implementar listagem de contas e estado de acesso via Edge Function (código; aguarda deploy/teste em Supabase de desenvolvimento).
-- [x] Implementar suspensão/inativação reversível na Edge Function (código; aguarda deploy/teste em Supabase de desenvolvimento).
+- [x] Criar área de gestão de missionários em `/admin/missionarios` (código no Preview; Edge Function de gestão implantada no Supabase de homologação).
+- [x] Implementar listagem de contas e estado de acesso via Edge Function (implantada versão 2; teste autenticado pendente).
+- [x] Implementar suspensão/inativação reversível na Edge Function (implantada versão 2; teste com conta sintética pendente).
 - [x] Revisar a ordem da suspensão: agora o perfil é marcado como suspenso (bloqueio RLS) antes do ban no Auth; se o ban falhar, tenta restaurar o perfil ativo. Alteração no commit `56808434e6a04ce1034bf26aa6bedaca75490897`; aguarda CI e teste isolado.
-- [x] Implementar reativação na Edge Function (código; aguarda deploy/teste em Supabase de desenvolvimento).
+- [x] Implementar reativação na Edge Function (implantada versão 2; teste com conta sintética pendente).
 - [ ] Implementar exclusão permanente somente com confirmação explícita.
 - [x] Impedir que um administrador altere a própria conta pela gestão de missionários (proteção no código).
 - [ ] Proteger o último administrador caso exista futuramente gestão de contas administrativas (fora do escopo desta tela).
 - [ ] Definir tratamento de dados relacionados, arquivos e sessões.
-- [x] Implementar registro de suspensão/reativação em `audit_logs` (código; aguarda teste).
-- [x] Manter operações privilegiadas exclusivamente no servidor/Edge Function (implementado no código; validar no ambiente de desenvolvimento).
-- [ ] Testar listagem, suspensão, reativação e auditoria com contas sintéticas. Com a decisão de custo zero, este teste de backend fica aguardando um ambiente isolado gratuito; não executar no Supabase ativo.
+- [x] Implementar registro de suspensão/reativação em `audit_logs` (código implantado; confirmação por teste autenticado pendente).
+- [x] Manter operações privilegiadas exclusivamente no servidor/Edge Function (implementado e implantado; `verify_jwt=true`).
+- [ ] Testar listagem, suspensão, reativação e auditoria com uma conta missionária sintética. A função foi implantada no Supabase de homologação com autorização em 2026-12-08; falta criar a conta sintética pelo fluxo Auth aprovado e executar ações autenticadas. Não usar contas reais nem criar usuário via SQL direto.
 
 ## Marco 3 — Segurança e isolamento
 
@@ -52,13 +52,13 @@
 - [ ] Revisar RLS e grants de tabelas e Storage.
 - [ ] Confirmar que nenhuma chave privilegiada é enviada ao cliente.
 - [x] Revisar que as políticas RLS deixam de reconhecer missionários com `account_status = 'suspended'` (bloqueio de acesso a dados no banco).
-- [ ] Testar comportamento de contas suspensas e sessões existentes em integração real.
-- [ ] Confirmar `APP_ORIGIN` na configuração da Edge Function: o código usa allowlist exata e o domínio dinâmico do Preview atual não aparece na lista fixa; sem inclusão via variável, o browser bloqueará a chamada cross-origin.
+- [ ] Testar comportamento de contas suspensas e sessões existentes em integração real (função implantada; execução com conta sintética pendente).
+- [ ] Confirmar CORS no Preview: allowlist exata agora inclui o alias estável da branch, além dos domínios oficiais; `APP_ORIGIN` continua opcional para origens adicionais. Sem curingas.
 - [x] Corrigir paginação dos perfis com `.range()` e ordenação estável; a listagem Auth agora percorre até 100 páginas de 1.000 usuários e falha explicitamente se exceder 100.000, sem apresentar resultado truncado (commit `9dbe48732d2c53a8585783e227ab90e6380919f3`).
 - [x] Revisar os dois registros de auditoria da gestão de contas: o trigger gera evento técnico genérico (`UPDATE`, ator nulo sob service role) e a Edge Function gera evento semântico atribuído ao administrador (`missionary_account_suspended/reactivated`). São registros complementares, não duplicação idêntica; manter ambos preserva trilha de banco e autoria da ação.
 - [x] Corrigir a interface de apoios intermediados para criar primeiro como `pledged` e, se o recurso já tiver sido recebido, confirmar em uma segunda operação que aciona o histórico `pledged -> confirmed` (commit `a36f0fb0b6039161939b97761e8fe97f9aa07569`).
 - [ ] Corrigir a política SQL de INSERT de `missionary_support_entries`: hoje o administrador pode inserir `declared_direct` em nome de missionário e pode inserir `intermediated` já como `confirmed`, sem evento de transição. Restringir INSERT administrativo a `source_kind = 'intermediated'` e `entry_status = 'pledged'`; manter INSERT direto apenas para o missionário titular. A política de INSERT de `missionary_support_review_events` também deve limitar eventos a declarações `declared_direct`. A tabela `missionary_support_status_events` deve aceitar gravação apenas pelo trigger confiável, não por INSERT direto de administradores, para impedir eventos de auditoria fabricados. Criar migration pelo fluxo Supabase CLI e validar em ambiente isolado antes de aplicar. A interface já foi corrigida para não usar o caminho de INSERT confirmado.
-- [ ] Confirmar a variável `APP_ORIGIN` nos secrets da Edge Function antes do deploy; usar apenas origens exatas, sem curingas. Origem estável do Preview atual documentada acima; domínios oficiais já estão no código. Não configurar segredo nem implantar a função sem autorização específica.
+- [ ] Confirmar CORS por navegador autenticado no alias estável do Preview; a origem exata está na allowlist do código. `APP_ORIGIN` não é necessária para o alias documentado.
 - [x] Endurecer suspensão/reativação contra solicitações concorrentes: após ban Auth na suspensão, reconfirma o estado do perfil e remove o ban se outra operação tiver reativado; na reativação, não reaplica ban se outra solicitação já concluiu a ativação (commit `96429d3bc1d52d705f29fdccb898b0d78ca45b2f`).
 - [ ] Revisar configuração de schemas expostos pela Data API.
 - [ ] Corrigir achados de performance do Supabase Advisors: 3 FKs sem índice nas tabelas de apoios/eventos; 4 políticas com reavaliação de `auth.uid()` por linha; revisar as 19 ocorrências de políticas permissivas sobrepostas e os 5 índices marcados como não utilizados antes de qualquer remoção. Não são alertas de saúde operacional; tratar em migration validada.
@@ -95,7 +95,8 @@
 
 - [ ] Revisar todos os commits e PRs; identificar exatamente o que será integrado.
 - [x] CI do commit `d8dce08d154550036fc641cf9e6a67c1592dcd6d`: instalação de dependências, lint e build aprovados nos eventos push e pull_request (runs `47909946717` e `47909959370`).
-- [x] Preview mais recente corresponde ao commit `d8dce08d154550036fc641cf9e6a67c1592dcd6d` e está READY (deployment `dpl_ADyHqVea5zGi7rZp2kHnHdZnX4mg`).
+- [x] Preview do commit funcional `a36f0fb0b6039161939b97761e8fe97f9aa07569` está READY (deployment `dpl_2xiUu8JbvXsFxybZ5x142uozKmJX`).
+- [ ] CI e Preview dos commits mais recentes de documentação/origem ainda devem ser confirmados antes de fechar o gate.
 - [ ] Testes de navegação e comportamento autenticado da versão atual ainda precisam ser repetidos; a ferramenta de inspeção não conseguiu abrir as rotas do domínio Preview.
 - [ ] Corrigir ou aceitar formalmente todos os avisos de segurança.
 - [x] Consultar Supabase Advisors em 2026-12-07: saúde sem achados; segurança com um aviso `auth_leaked_password_protection` (proteção contra senhas vazadas desativada no plano Free, já documentada); performance com achados descritos no Marco 3.
@@ -139,5 +140,6 @@
 - Commit `4adffb9c3d6a9e148ea4e4ad32833582b915e73a`: documentação das origens exatas exigidas em `APP_ORIGIN` para a futura implantação da função de gestão.
 - Commit `a4be0f8d96081a80a9f1123eaca17b27ecf25cdc`: CI push/PR aprovados (runs `47911049121` e `47911058749`).
 - Commit mais recente de documentação `f49dc0c16029b551ecd5168426859737fc505a51`: CI push em fila (run `47911172257`) e Preview em BUILDING no momento desta atualização; não marcar como validado até concluir.
-- Teste autenticado da nova gestão de contas: pendente; Edge Function ainda não foi implantada no Supabase para preservar o ambiente ativo e manter custo zero. Não foi possível validar as rotas do Preview pelo navegador de inspeção nesta sessão.
+- 2026-12-08: `manage-missionary-account` implantada no Supabase de homologação, versão 2, `verify_jwt=true`, SHA-256 `2df4c2d0982deceda777003473fac87bc22ad82ee070864ecc18acafd3864c15`. A allowlist inclui o alias exato da branch Preview e os domínios oficiais. Não houve alteração de schema nem de dados existentes.
+- Teste autenticado de listagem/suspensão/reativação/auditoria permanece pendente: não há ferramenta disponível nesta sessão para criar usuário Auth de teste nem para obter uma sessão JWT de administrador de forma segura. Não inserir em `auth.users` por SQL e não utilizar token de sessão real no chat.
 - Produção: não publicada
