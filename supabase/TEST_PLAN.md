@@ -126,3 +126,33 @@ A aplicação, banco, Edge Functions, CAPTCHA, e-mail, Storage, backups e telas 
 - Testar login, recuperação e definição de senha no navegador com contas de teste autorizadas.
 - O Aviso de Privacidade segue explicitamente preliminar. Cadastro público e produção continuam bloqueados até revisão legal/privacidade e definição do responsável e canal oficial.
 
+
+
+## Revalidação de autorização — apoios e trilha de auditoria (08/12/2026)
+
+Ambiente: homologação Supabase `tadxnadthekahoftsdei`. Migration aplicada: `20261208190301_restrict_missionary_support_audit_writes`.
+
+### Regras reforçadas
+
+- Administradores só podem inserir apoios intermediados com status inicial `pledged` e `recorded_by = auth.uid()`.
+- Eventos de revisão só podem ser inseridos por administradores e vinculados a apoios `declared_direct`.
+- Eventos de mudança de status não aceitam mais INSERT direto por usuários autenticados; são gravados pelo gatilho confiável.
+- A função do gatilho usa `SECURITY DEFINER`, proprietária `postgres` e `search_path` vazio, com objetos qualificados por schema.
+
+### Testes transacionais executados
+
+| Caso | Identidade | Operação | Resultado |
+|---|---|---|---|
+| SUP-01 | Administrador | Inserir apoio direto como `declared_direct/reported` | Bloqueado por RLS |
+| SUP-02 | Administrador | Inserir evento de revisão para referência inexistente/não direta | Bloqueado por RLS |
+| SUP-03 | Administrador | Inserir evento de status diretamente | Bloqueado por RLS |
+| SUP-04 | Administrador | Inserir apoio intermediado como `intermediated/pledged` | Permitido |
+| SUP-05 | Administrador | Inserir revisão para declaração direta | Permitido |
+| SUP-06 | Administrador | Confirmar apoio intermediado `pledged → confirmed` | Permitido; gatilho gravou evento com o administrador como autor |
+
+Os testes positivos foram executados dentro de transações revertidas (`ROLLBACK`); nenhum registro sintético permaneceu no banco. Os três testes negativos retornaram violação de política RLS (`42501`).
+
+### Pendência
+
+- Repetir o fluxo de criação de apoio intermediado, confirmação e revisão pela interface do Preview para validar a integração ponta a ponta após a migration.
+- Esta validação é restrita à homologação. Não houve publicação em produção nem merge da PR.
