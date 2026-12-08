@@ -38,7 +38,7 @@ Ambiente Supabase `tadxnadthekahoftsdei`, região São Paulo (`sa-east-1`). Este
 
 ### Pendências conhecidas
 
-- Teste completo de isolamento entre dois missionários distintos ainda depende de duas contas de teste autorizadas.
+- Isolamento entre dois missionários distintos: teste manual já realizado anteriormente e confirmado pelo responsável como funcionando corretamente. Não repetir sem mudança relevante nas políticas; registrar nova evidência detalhada caso haja alteração de RLS.
 - Aviso de Privacidade permanece preliminar.
 - Retenção e descarte de relatórios textuais e dados cadastrais ainda precisam de política aprovada.
 - SMTP próprio, backup/restauração e resposta a incidentes precisam de validação.
