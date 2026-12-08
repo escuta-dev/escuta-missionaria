@@ -31,7 +31,7 @@
 ## Marco 2 — Gestão administrativa de contas
 
 - [x] Revisar modelo de dados e vínculos antes de implementar: status existente, RLS, Auth e dependências referenciadas.
-- [x] Criar área de gestão de missionários em `/admin/missionarios` (código no Preview; Edge Function de gestão implantada no Supabase de homologação).
+- [x] Criar área de gestão de missionários em `/admin/missionarios` (rota HTTP 200 no Preview; Edge Function de gestão implantada no Supabase de homologação).
 - [x] Implementar listagem de contas e estado de acesso via Edge Function (implantada versão 2; teste autenticado pendente).
 - [x] Implementar suspensão/inativação reversível na Edge Function (implantada versão 2; teste com conta sintética pendente).
 - [x] Revisar a ordem da suspensão: agora o perfil é marcado como suspenso (bloqueio RLS) antes do ban no Auth; se o ban falhar, tenta restaurar o perfil ativo. Alteração no commit `56808434e6a04ce1034bf26aa6bedaca75490897`; aguarda CI e teste isolado.
@@ -96,8 +96,10 @@
 - [ ] Revisar todos os commits e PRs; identificar exatamente o que será integrado.
 - [x] CI do commit `d8dce08d154550036fc641cf9e6a67c1592dcd6d`: instalação de dependências, lint e build aprovados nos eventos push e pull_request (runs `47909946717` e `47909959370`).
 - [x] Preview do commit funcional `a36f0fb0b6039161939b97761e8fe97f9aa07569` está READY (deployment `dpl_2xiUu8JbvXsFxybZ5x142uozKmJX`).
-- [ ] CI e Preview dos commits mais recentes de documentação/origem ainda devem ser confirmados antes de fechar o gate.
-- [ ] Testes de navegação e comportamento autenticado da versão atual ainda precisam ser repetidos; a ferramenta de inspeção não conseguiu abrir as rotas do domínio Preview.
+- [x] Commit `33747dbe723b8cdb71d7de2fd1448aa94940394b`: CI push e PR aprovados (runs `48043873826` e `48043886485`); Preview READY (`dpl_4pUzwKMKXAF8DTRvZTLE57pRouDp`).
+- [x] Commit `0b73f145a2dcfd3fc4cbc18af5154de39cda9bb6`: CI push aprovado (run `48043910470`) e Preview READY (`dpl_8JV4HcyakzKp2TAQj99GwrMYsd9t`); CI pull_request ainda em andamento (run `48043920399`).
+- [x] Smoke check HTTP do alias estável Preview em 2026-12-08: `/`, `/login`, `/admin`, `/admin/missionarios` e `/missionario` retornaram 200.
+- [ ] Testes de comportamento autenticado continuam pendentes; HTTP 200 confirma apenas renderização/rota, não autorização nem integração com a Edge Function.
 - [ ] Corrigir ou aceitar formalmente todos os avisos de segurança.
 - [x] Consultar Supabase Advisors em 2026-12-07: saúde sem achados; segurança com um aviso `auth_leaked_password_protection` (proteção contra senhas vazadas desativada no plano Free, já documentada); performance com achados descritos no Marco 3.
 - [ ] Configurar proteção da branch `main` e required checks (ação do proprietário no GitHub).
@@ -140,6 +142,6 @@
 - Commit `4adffb9c3d6a9e148ea4e4ad32833582b915e73a`: documentação das origens exatas exigidas em `APP_ORIGIN` para a futura implantação da função de gestão.
 - Commit `a4be0f8d96081a80a9f1123eaca17b27ecf25cdc`: CI push/PR aprovados (runs `47911049121` e `47911058749`).
 - Commit mais recente de documentação `f49dc0c16029b551ecd5168426859737fc505a51`: CI push em fila (run `47911172257`) e Preview em BUILDING no momento desta atualização; não marcar como validado até concluir.
-- 2026-12-08: `manage-missionary-account` implantada no Supabase de homologação, versão 2, `verify_jwt=true`, SHA-256 `2df4c2d0982deceda777003473fac87bc22ad82ee070864ecc18acafd3864c15`. A allowlist inclui o alias exato da branch Preview e os domínios oficiais. Não houve alteração de schema nem de dados existentes.
+- 2026-12-08: `manage-missionary-account` implantada no Supabase de homologação, versão 2, `verify_jwt=true`, SHA-256 `2df4c2d0982deceda777003473fac87bc22ad82ee070864ecc18acafd3864c15`. A allowlist inclui o alias exato da branch Preview e os domínios oficiais. Não houve alteração de schema nem de dados existentes. `get_edge_function` confirmou versão ativa 2.
 - Teste autenticado de listagem/suspensão/reativação/auditoria permanece pendente: não há ferramenta disponível nesta sessão para criar usuário Auth de teste nem para obter uma sessão JWT de administrador de forma segura. Não inserir em `auth.users` por SQL e não utilizar token de sessão real no chat.
 - Produção: não publicada
