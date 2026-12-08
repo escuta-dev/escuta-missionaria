@@ -152,7 +152,11 @@ Ambiente: homologação Supabase `tadxnadthekahoftsdei`. Migration aplicada: `20
 
 Os testes positivos foram executados dentro de transações revertidas (`ROLLBACK`); nenhum registro sintético permaneceu no banco. Os três testes negativos retornaram violação de política RLS (`42501`).
 
-### Pendência
+### Validação ponta a ponta no Preview — concluída em 08/12/2026
 
-- Repetir o fluxo de criação de apoio intermediado, confirmação e revisão pela interface do Preview para validar a integração ponta a ponta após a migration.
-- Esta validação é restrita à homologação. Não houve publicação em produção nem merge da PR.
+- Interface: criação de apoio intermediado — aprovada pelo responsável pelo teste.
+- Interface: confirmação do apoio e consulta ao histórico — aprovadas.
+- Interface: revisão de declaração direta — aprovada.
+- Testes SQL de autorização SUP-01 a SUP-06: aprovados conforme resultados acima.
+- CI do commit `37896e11eb5ec4d286cf6fa5bc27289f6909ec92`: workflow `Validate Preview changes` concluído com sucesso; job `quality`, instalação, lint e build aprovados.
+- Escopo: somente homologação/Preview. Não houve publicação em produção nem merge da PR.
