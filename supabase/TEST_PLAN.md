@@ -160,3 +160,53 @@ Os testes positivos foram executados dentro de transações revertidas (`ROLLBAC
 - Testes SQL de autorização SUP-01 a SUP-06: aprovados conforme resultados acima.
 - CI do commit `37896e11eb5ec4d286cf6fa5bc27289f6909ec92`: workflow `Validate Preview changes` concluído com sucesso; job `quality`, instalação, lint e build aprovados.
 - Escopo: somente homologação/Preview. Não houve publicação em produção nem merge da PR.
+
+
+## Auditoria adicional de RLS e privilégios — 08/12/2026
+
+Ambiente: homologação Supabase `tadxnadthekahoftsdei`. Auditoria somente leitura e testes em transações revertidas; sem alteração de schema ou dados persistentes.
+
+### Visitante anônimo
+
+- RLS habilitado em todas as tabelas de aplicação encontradas no schema `public`.
+- O papel `anon` possui privilégio de leitura somente em `public.public_profiles`.
+- A única política de leitura pública é `public_profiles_public_read`, condicionada a `private.can_view_public_profile(missionary_id)`.
+- Essa função exige perfil com status publicado, conta ativa e consentimento vigente para perfil público.
+- `registration_attempts` possui política explícita de negação para anon e authenticated.
+- Não há concessão de leitura anônima para `profiles`, `missionaries`, relatórios, consentimentos, solicitações privadas ou auditoria.
+- Consulta anônima em homologação retornou zero perfis visíveis; não havia perfil publicado elegível no momento do teste. A regra de autorização foi inspecionada, mas o caminho positivo de perfil público deve ser validado quando houver um registro sintético publicado com consentimento.
+
+### Autoproteção de privilégios
+
+- Tentativa autenticada de alterar o próprio `profiles.role` para `admin` foi executada em transação com rollback.
+- Após a tentativa, o perfil de teste permaneceu com papel `missionary` e status `active`.
+- O gatilho `private.protect_profile_privileges()` bloqueia alteração de papel e status por não administradores.
+- O teste não alterou dados persistentes.
+
+### Imutabilidade da auditoria
+
+- `audit_logs`: papel authenticated não possui INSERT, UPDATE ou DELETE; leitura é restrita por RLS a administradores.
+- `missionary_support_review_events`: UPDATE e DELETE não concedidos; INSERT controlado por RLS para revisão administrativa de declarações diretas.
+- `missionary_support_status_events`: UPDATE e DELETE não concedidos; INSERT direto bloqueado pela ausência de política RLS de INSERT, conforme teste SUP-03.
+- **Hardening pendente:** a ACL da tabela `missionary_support_status_events` ainda concede INSERT ao papel `authenticated`. A RLS bloqueia a operação atualmente, mas recomenda-se revogar o privilégio SQL de INSERT de `authenticated` como defesa em profundidade. A gravação do evento pelo gatilho SECURITY DEFINER permanece necessária e não deve ser removida.
+
+### Funções privilegiadas e views
+
+- Funções SECURITY DEFINER inspecionadas estão no schema `private`, com `search_path` vazio e referências qualificadas por schema; exceção funcional: `public.log_missionary_support_status_change()`, usada somente como gatilho e sem EXECUTE concedido a anon/authenticated.
+- `private.can_view_public_profile` é executável por anon para avaliação da política pública; sua lógica verifica publicação, conta ativa e consentimento vigente.
+- Não foram encontradas views no schema `public` nesta inspeção.
+
+### Advisor de segurança
+
+- Único alerta retornado pelo advisor: `Leaked Password Protection Disabled` (HaveIBeenPwned), limitação já conhecida do plano atual.
+- Não foram identificados outros alertas de segurança pelo advisor nesta rodada.
+
+### Resultado e pendências
+
+- RLS/isolamento: inspeção estrutural aprovada; isolamento entre missionários já havia sido testado manualmente pelo responsável e foi mantido como validado.
+- Acesso anônimo a dados privados: grants e políticas inspecionados; sem concessão anônima às tabelas privadas listadas.
+- Autopromoção para admin: tentativa bloqueada pelo gatilho.
+- Imutabilidade da auditoria: logs sem privilégios de escrita para authenticated; eventos de suporte protegidos por políticas.
+- Hardening pendente: revogar INSERT de authenticated em `missionary_support_status_events` por migration e revalidar o gatilho.
+- Caminho positivo de perfil público: ainda requer registro sintético publicado com consentimento vigente para teste anônimo ponta a ponta.
+- Nenhuma alteração foi aplicada ao banco nesta auditoria.
