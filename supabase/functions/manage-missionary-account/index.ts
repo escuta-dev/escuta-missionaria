@@ -4,6 +4,8 @@ const allowedOrigins = new Set([
   ...(Deno.env.get("APP_ORIGIN") ?? "").split(",").map((value) => value.trim()).filter(Boolean),
   "https://escutamissionaria.com.br",
   "https://www.escutamissionaria.com.br",
+  // Origem estável da branch Preview; allowlist exata, sem curingas.
+  "https://escuta-missionaria-git-feat-admin-a1ec57-brunoricardofotos-1782.vercel.app",
 ]);
 
 function corsHeaders(req: Request) {
