@@ -212,3 +212,14 @@ Ambiente: homologação Supabase `tadxnadthekahoftsdei`. Auditoria somente leitu
 - Revogação de consentimento: aprovada em transação separada; após inserir o evento sintético de revogação, o papel `anon` deixou de visualizar o perfil publicado (`0` linhas).
 - Os registros e eventos sintéticos dos dois testes foram revertidos com `ROLLBACK`; nenhum dado de teste permaneceu no banco.
 - Nenhuma alteração foi aplicada ao banco nesta auditoria.
+
+
+## Hardening de INSERT em eventos de status — 09/12/2026
+
+- Migration aplicada em homologação: `20261209134817_revoke_authenticated_support_status_event_insert`.
+- SQL: `REVOKE INSERT ON public.missionary_support_status_events FROM authenticated`.
+- Verificação pós-migration: `has_table_privilege('authenticated', ..., 'INSERT') = false`; SELECT permanece concedido para a consulta do histórico.
+- A função `public.log_missionary_support_status_change()` continua `SECURITY DEFINER`, propriedade de `postgres`, ACL EXECUTE somente para owner, com `search_path = ''` e objetos qualificados. A função continua responsável por inserir o evento após a transição válida de pledged para confirmed.
+- A migration foi aplicada em homologação somente. Nenhuma produção, merge de PR ou custo foi acionado.
+- O teste negativo de INSERT direto havia sido validado anteriormente por RLS (SUP-03); agora a camada de privilégio SQL também nega a operação.
+- Revalidação funcional do fluxo do gatilho após o REVOKE ainda precisa ser concluída de forma explícita no ambiente de homologação antes de considerar a etapa totalmente fechada.
