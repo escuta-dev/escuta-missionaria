@@ -59,7 +59,8 @@ export default function MissionaryPage() {
   return (
     <main className="admin-shell">
       <header className="admin-header">
-        <Link className="auth-brand" href="/">Escuta Missionária</Link>
+        <Link className="auth-brand" href="/missionario">Escuta Missionária</Link>
+        <Link className="text-button" href="/missionario">Menu principal</Link>
         <button className="text-button" onClick={logout}>Sair</button>
       </header>
       <section className="admin-content">
@@ -88,6 +89,10 @@ export default function MissionaryPage() {
                     Acessar meu perfil
                   </a>
                 </div>
+              </article>
+              <article className="request-card">
+                <div className="request-top"><div><h2>Meus apoios recebidos</h2><p className="request-date">Declare os apoios financeiros que você recebe diretamente e acompanhe seu histórico.</p></div></div>
+                <div className="request-actions"><a className="submit-button" href="/missionario/apoios" style={{display:"inline-block",width:"auto",textDecoration:"none"}}>Registrar apoios recebidos</a></div>
               </article>
               <article className="request-card">
                 <div className="request-top"><div><h2>Relatórios trimestrais</h2><p className="request-date">Envie suas atualizações a cada trimestre e acompanhe o retorno da administração.</p></div></div>

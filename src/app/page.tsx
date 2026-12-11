@@ -9,7 +9,7 @@ declare global {
         sitekey: string;
         callback: (token: string) => void;
         "expired-callback"?: () => void;
-        "error-callback"?: () => void;
+        "error-callback"?: (errorCode: string) => void;
         theme?: "light" | "dark" | "auto";
       }) => string;
       reset: (widgetId?: string) => void;
@@ -24,6 +24,11 @@ export default function Home() {
   const [conceptTwo, setConceptTwo] = useState(false);
   const [conceptThree, setConceptThree] = useState(false);
   const [captchaToken, setCaptchaToken] = useState("");
+  const [captchaStatus, setCaptchaStatus] = useState(
+    process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY
+      ? "Carregando verificação de segurança..."
+      : "Verificação indisponível: a chave pública do Turnstile não está configurada.",
+  );
   const [notice, setNotice] = useState<Notice>(null);
   const [loading, setLoading] = useState(false);
   const widgetId = useRef<string | null>(null);
@@ -39,25 +44,52 @@ export default function Home() {
   useEffect(() => {
     const siteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
     if (!siteKey) return;
+
     let attempts = 0;
+    let timer: number | undefined;
+    let cancelled = false;
     const mount = () => {
+      if (cancelled) return;
       if (!window.turnstile) {
         attempts += 1;
-        if (attempts < 30) window.setTimeout(mount, 250);
+        if (attempts < 120) {
+          timer = window.setTimeout(mount, 250);
+        } else {
+          setCaptchaStatus("Não foi possível carregar a verificação. Confira sua conexão e permita challenges.cloudflare.com.");
+        }
         return;
       }
+
       const target = document.getElementById("turnstile-widget");
       if (!target || widgetId.current) return;
-      widgetId.current = window.turnstile.render(target, {
-        sitekey: siteKey,
-        theme: "light",
-        callback: (token) => setCaptchaToken(token),
-        "expired-callback": () => setCaptchaToken(""),
-        "error-callback": () => setCaptchaToken(""),
-      });
+      try {
+        widgetId.current = window.turnstile.render(target, {
+          sitekey: siteKey,
+          theme: "light",
+          callback: (token) => {
+            setCaptchaToken(token);
+            setCaptchaStatus("Verificação concluída.");
+          },
+          "expired-callback": () => {
+            setCaptchaToken("");
+            setCaptchaStatus("A verificação expirou. Conclua-a novamente.");
+          },
+          "error-callback": (errorCode) => {
+            setCaptchaToken("");
+            setCaptchaStatus(`Falha na verificação (código ${errorCode}). Verifique se este domínio está autorizado no widget Cloudflare.`);
+          },
+        });
+      } catch {
+        window.setTimeout(() => {
+          setCaptchaStatus("O widget de segurança não pôde ser iniciado. Verifique a Site Key e os domínios autorizados no Cloudflare.");
+        }, 0);
+      }
     };
+
     mount();
     return () => {
+      cancelled = true;
+      if (timer !== undefined) window.clearTimeout(timer);
       if (widgetId.current && window.turnstile) window.turnstile.remove(widgetId.current);
       widgetId.current = null;
     };
@@ -149,7 +181,7 @@ export default function Home() {
             />
             <div className="hero-note">
               <span className="hero-note-label">Uma lembrança que nos inspira</span>
-              “Cuidar de jardins desconhecidos também faz parte da missão.”
+              “Alguns são chamados para cuidar de jardins desconhecidos.”
             </div>
             <span className="hero-color-shape hero-color-shape-one" aria-hidden="true" />
             <span className="hero-color-shape hero-color-shape-two" aria-hidden="true" />
@@ -353,9 +385,7 @@ export default function Home() {
               <div className="field full">
                 <label>Verificação de segurança *</label>
                 <div id="turnstile-widget" className="turnstile-slot" />
-                {!process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY && (
-                  <span className="hint">A verificação será habilitada quando a plataforma estiver configurada.</span>
-                )}
+                <span className="hint" role="status" aria-live="polite">{captchaStatus}</span>
               </div>
               <div className="field full">
                 <button className="submit-button" type="submit" disabled={loading}>

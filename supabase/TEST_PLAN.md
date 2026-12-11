@@ -38,7 +38,7 @@ Ambiente Supabase `tadxnadthekahoftsdei`, região São Paulo (`sa-east-1`). Este
 
 ### Pendências conhecidas
 
-- Teste completo de isolamento entre dois missionários distintos ainda depende de duas contas de teste autorizadas.
+- Isolamento entre dois missionários distintos: teste manual já realizado anteriormente e confirmado pelo responsável como funcionando corretamente. Não repetir sem mudança relevante nas políticas; registrar nova evidência detalhada caso haja alteração de RLS.
 - Aviso de Privacidade permanece preliminar.
 - Retenção e descarte de relatórios textuais e dados cadastrais ainda precisam de política aprovada.
 - SMTP próprio, backup/restauração e resposta a incidentes precisam de validação.
@@ -126,3 +126,100 @@ A aplicação, banco, Edge Functions, CAPTCHA, e-mail, Storage, backups e telas 
 - Testar login, recuperação e definição de senha no navegador com contas de teste autorizadas.
 - O Aviso de Privacidade segue explicitamente preliminar. Cadastro público e produção continuam bloqueados até revisão legal/privacidade e definição do responsável e canal oficial.
 
+
+
+## Revalidação de autorização — apoios e trilha de auditoria (08/12/2026)
+
+Ambiente: homologação Supabase `tadxnadthekahoftsdei`. Migration aplicada: `20261208190301_restrict_missionary_support_audit_writes`.
+
+### Regras reforçadas
+
+- Administradores só podem inserir apoios intermediados com status inicial `pledged` e `recorded_by = auth.uid()`.
+- Eventos de revisão só podem ser inseridos por administradores e vinculados a apoios `declared_direct`.
+- Eventos de mudança de status não aceitam mais INSERT direto por usuários autenticados; são gravados pelo gatilho confiável.
+- A função do gatilho usa `SECURITY DEFINER`, proprietária `postgres` e `search_path` vazio, com objetos qualificados por schema.
+
+### Testes transacionais executados
+
+| Caso | Identidade | Operação | Resultado |
+|---|---|---|---|
+| SUP-01 | Administrador | Inserir apoio direto como `declared_direct/reported` | Bloqueado por RLS |
+| SUP-02 | Administrador | Inserir evento de revisão para referência inexistente/não direta | Bloqueado por RLS |
+| SUP-03 | Administrador | Inserir evento de status diretamente | Bloqueado por RLS |
+| SUP-04 | Administrador | Inserir apoio intermediado como `intermediated/pledged` | Permitido |
+| SUP-05 | Administrador | Inserir revisão para declaração direta | Permitido |
+| SUP-06 | Administrador | Confirmar apoio intermediado `pledged → confirmed` | Permitido; gatilho gravou evento com o administrador como autor |
+
+Os testes positivos foram executados dentro de transações revertidas (`ROLLBACK`); nenhum registro sintético permaneceu no banco. Os três testes negativos retornaram violação de política RLS (`42501`).
+
+### Validação ponta a ponta no Preview — concluída em 08/12/2026
+
+- Interface: criação de apoio intermediado — aprovada pelo responsável pelo teste.
+- Interface: confirmação do apoio e consulta ao histórico — aprovadas.
+- Interface: revisão de declaração direta — aprovada.
+- Testes SQL de autorização SUP-01 a SUP-06: aprovados conforme resultados acima.
+- CI do commit `37896e11eb5ec4d286cf6fa5bc27289f6909ec92`: workflow `Validate Preview changes` concluído com sucesso; job `quality`, instalação, lint e build aprovados.
+- Escopo: somente homologação/Preview. Não houve publicação em produção nem merge da PR.
+
+
+## Auditoria adicional de RLS e privilégios — 08/12/2026
+
+Ambiente: homologação Supabase `tadxnadthekahoftsdei`. Auditoria somente leitura e testes em transações revertidas; sem alteração de schema ou dados persistentes.
+
+### Visitante anônimo
+
+- RLS habilitado em todas as tabelas de aplicação encontradas no schema `public`.
+- O papel `anon` possui privilégio de leitura somente em `public.public_profiles`.
+- A única política de leitura pública é `public_profiles_public_read`, condicionada a `private.can_view_public_profile(missionary_id)`.
+- Essa função exige perfil com status publicado, conta ativa e consentimento vigente para perfil público.
+- `registration_attempts` possui política explícita de negação para anon e authenticated.
+- Não há concessão de leitura anônima para `profiles`, `missionaries`, relatórios, consentimentos, solicitações privadas ou auditoria.
+- Consulta anônima em homologação retornou zero perfis visíveis; não havia perfil publicado elegível no momento do teste. A regra de autorização foi inspecionada, mas o caminho positivo de perfil público deve ser validado quando houver um registro sintético publicado com consentimento.
+
+### Autoproteção de privilégios
+
+- Tentativa autenticada de alterar o próprio `profiles.role` para `admin` foi executada em transação com rollback.
+- Após a tentativa, o perfil de teste permaneceu com papel `missionary` e status `active`.
+- O gatilho `private.protect_profile_privileges()` bloqueia alteração de papel e status por não administradores.
+- O teste não alterou dados persistentes.
+
+### Imutabilidade da auditoria
+
+- `audit_logs`: papel authenticated não possui INSERT, UPDATE ou DELETE; leitura é restrita por RLS a administradores.
+- `missionary_support_review_events`: UPDATE e DELETE não concedidos; INSERT controlado por RLS para revisão administrativa de declarações diretas.
+- `missionary_support_status_events`: UPDATE e DELETE não concedidos; INSERT direto bloqueado pela ausência de política RLS de INSERT, conforme teste SUP-03.
+- **Hardening pendente:** a ACL da tabela `missionary_support_status_events` ainda concede INSERT ao papel `authenticated`. A RLS bloqueia a operação atualmente, mas recomenda-se revogar o privilégio SQL de INSERT de `authenticated` como defesa em profundidade. A gravação do evento pelo gatilho SECURITY DEFINER permanece necessária e não deve ser removida.
+
+### Funções privilegiadas e views
+
+- Funções SECURITY DEFINER inspecionadas estão no schema `private`, com `search_path` vazio e referências qualificadas por schema; exceção funcional: `public.log_missionary_support_status_change()`, usada somente como gatilho e sem EXECUTE concedido a anon/authenticated.
+- `private.can_view_public_profile` é executável por anon para avaliação da política pública; sua lógica verifica publicação, conta ativa e consentimento vigente.
+- Não foram encontradas views no schema `public` nesta inspeção.
+
+### Advisor de segurança
+
+- Único alerta retornado pelo advisor: `Leaked Password Protection Disabled` (HaveIBeenPwned), limitação já conhecida do plano atual.
+- Não foram identificados outros alertas de segurança pelo advisor nesta rodada.
+
+### Resultado e pendências
+
+- RLS/isolamento: inspeção estrutural aprovada; isolamento entre missionários já havia sido testado manualmente pelo responsável e foi mantido como validado.
+- Acesso anônimo a dados privados: grants e políticas inspecionados; sem concessão anônima às tabelas privadas listadas.
+- Autopromoção para admin: tentativa bloqueada pelo gatilho.
+- Imutabilidade da auditoria: logs sem privilégios de escrita para authenticated; eventos de suporte protegidos por políticas.
+- Hardening pendente: revogar INSERT de authenticated em `missionary_support_status_events` por migration e revalidar o gatilho.
+- Caminho positivo de perfil público: aprovado em transação com perfil sintético publicado e consentimento vigente; papel `anon` visualizou exatamente o registro sintético (`1` linha).
+- Revogação de consentimento: aprovada em transação separada; após inserir o evento sintético de revogação, o papel `anon` deixou de visualizar o perfil publicado (`0` linhas).
+- Os registros e eventos sintéticos dos dois testes foram revertidos com `ROLLBACK`; nenhum dado de teste permaneceu no banco.
+- Nenhuma alteração foi aplicada ao banco nesta auditoria.
+
+
+## Hardening de INSERT em eventos de status — 09/12/2026
+
+- Migration aplicada em homologação: `20261209134817_revoke_authenticated_support_status_event_insert`.
+- SQL: `REVOKE INSERT ON public.missionary_support_status_events FROM authenticated`.
+- Verificação pós-migration: `has_table_privilege('authenticated', ..., 'INSERT') = false`; SELECT permanece concedido para a consulta do histórico.
+- A função `public.log_missionary_support_status_change()` continua `SECURITY DEFINER`, propriedade de `postgres`, ACL EXECUTE somente para owner, com `search_path = ''` e objetos qualificados. A função continua responsável por inserir o evento após a transição válida de pledged para confirmed.
+- A migration foi aplicada em homologação somente. Nenhuma produção, merge de PR ou custo foi acionado.
+- O teste negativo de INSERT direto havia sido validado anteriormente por RLS (SUP-03); agora a camada de privilégio SQL também nega a operação.
+- Revalidação funcional do gatilho após o REVOKE: aprovada em bloco transacional de teste; administrador sintético inseriu apoio intermediado pledged e mudou para confirmed; o gatilho SECURITY DEFINER inseriu exatamente um evento. A subtransação foi revertida, sem persistência de dados sintéticos.

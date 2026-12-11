@@ -686,6 +686,213 @@ export type Database = {
           },
         ]
       }
+      missionary_support_entries: {
+        Row: {
+          amount: number
+          created_at: string
+          currency: string
+          description: string | null
+          entry_status: "reported" | "pledged" | "confirmed" | "rejected"
+          id: string
+          is_recurring: boolean
+          missionary_id: string
+          recurrence_interval: "monthly" | "quarterly" | "annual" | null
+          recorded_by: string
+          source_kind: "declared_direct" | "intermediated"
+          source_name: string | null
+          support_date: string
+        }
+        Insert: {
+          amount: number
+          created_at?: string
+          currency?: string
+          description?: string | null
+          entry_status?: "reported" | "pledged" | "confirmed" | "rejected"
+          id?: string
+          is_recurring?: boolean
+          missionary_id: string
+          recurrence_interval?: "monthly" | "quarterly" | "annual" | null
+          recorded_by: string
+          source_kind: "declared_direct" | "intermediated"
+          source_name?: string | null
+          support_date?: string
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          currency?: string
+          description?: string | null
+          entry_status?: "reported" | "pledged" | "confirmed" | "rejected"
+          id?: string
+          is_recurring?: boolean
+          missionary_id?: string
+          recurrence_interval?: "monthly" | "quarterly" | "annual" | null
+          recorded_by?: string
+          source_kind?: "declared_direct" | "intermediated"
+          source_name?: string | null
+          support_date?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "missionary_support_entries_missionary_id_fkey"
+            columns: ["missionary_id"]
+            isOneToOne: false
+            referencedRelation: "missionaries"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "missionary_support_entries_recorded_by_fkey"
+            columns: ["recorded_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      connection_requests: {
+        Row: {
+          admin_notes: string | null
+          contact_email: string
+          contact_name: string
+          contact_phone: string | null
+          contact_shared_at: string | null
+          created_at: string
+          id: string
+          missionary_consent_at: string | null
+          missionary_id: string | null
+          organization_name: string
+          request_reason: string
+          status: "pending" | "under_review" | "awaiting_missionary_consent" | "introduced" | "declined" | "closed"
+          support_interest: boolean
+          updated_at: string
+        }
+        Insert: {
+          admin_notes?: string | null
+          contact_email: string
+          contact_name: string
+          contact_phone?: string | null
+          contact_shared_at?: string | null
+          created_at?: string
+          id?: string
+          missionary_consent_at?: string | null
+          missionary_id?: string | null
+          organization_name: string
+          request_reason: string
+          status?: "pending" | "under_review" | "awaiting_missionary_consent" | "introduced" | "declined" | "closed"
+          support_interest?: boolean
+          updated_at?: string
+        }
+        Update: {
+          admin_notes?: string | null
+          contact_email?: string
+          contact_name?: string
+          contact_phone?: string | null
+          contact_shared_at?: string | null
+          created_at?: string
+          id?: string
+          missionary_consent_at?: string | null
+          missionary_id?: string | null
+          organization_name?: string
+          request_reason?: string
+          status?: "pending" | "under_review" | "awaiting_missionary_consent" | "introduced" | "declined" | "closed"
+          support_interest?: boolean
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "connection_requests_missionary_id_fkey"
+            columns: ["missionary_id"]
+            isOneToOne: false
+            referencedRelation: "missionaries"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      missionary_support_review_events: {
+        Row: {
+          action: "acknowledged" | "correction_requested"
+          created_at: string
+          id: string
+          note: string | null
+          recorded_by: string
+          support_entry_id: string
+        }
+        Insert: {
+          action: "acknowledged" | "correction_requested"
+          created_at?: string
+          id?: string
+          note?: string | null
+          recorded_by: string
+          support_entry_id: string
+        }
+        Update: {
+          action?: "acknowledged" | "correction_requested"
+          created_at?: string
+          id?: string
+          note?: string | null
+          recorded_by?: string
+          support_entry_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "missionary_support_review_events_support_entry_id_fkey"
+            columns: ["support_entry_id"]
+            isOneToOne: false
+            referencedRelation: "missionary_support_entries"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "missionary_support_review_events_recorded_by_fkey"
+            columns: ["recorded_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      missionary_support_status_events: {
+        Row: {
+          created_at: string
+          id: string
+          new_status: "confirmed"
+          old_status: "pledged"
+          recorded_by: string
+          support_entry_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          new_status: "confirmed"
+          old_status: "pledged"
+          recorded_by: string
+          support_entry_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          new_status?: "confirmed"
+          old_status?: "pledged"
+          recorded_by?: string
+          support_entry_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "missionary_support_status_events_support_entry_id_fkey"
+            columns: ["support_entry_id"]
+            isOneToOne: false
+            referencedRelation: "missionary_support_entries"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "missionary_support_status_events_recorded_by_fkey"
+            columns: ["recorded_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+
     }
     Views: {
       [_ in never]: never
