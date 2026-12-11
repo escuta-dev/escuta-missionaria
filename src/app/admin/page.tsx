@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { getSupabase } from "@/lib/supabase";
 
 type RequestRow = {
@@ -48,6 +49,8 @@ export default function AdminPage() {
     setLoading(false);
   }, [router]);
 
+  // The loader synchronizes the page with the authenticated Supabase session.
+  // eslint-disable-next-line react-hooks/set-state-in-effect
   useEffect(() => { void load(); }, [load]);
 
   async function approve(id: string) {
@@ -89,13 +92,19 @@ export default function AdminPage() {
   return (
     <main className="admin-shell">
       <header className="admin-header">
-        <a className="auth-brand" href="/">Escuta Missionária</a>
+        <Link className="auth-brand" href="/admin">Escuta Missionária</Link>
+        <Link className="text-button" href="/admin">Menu principal</Link>
         <button className="text-button" onClick={logout}>Sair</button>
       </header>
       <section className="admin-content">
         <div className="eyebrow" style={{ color: "var(--gold)" }}>Administração</div>
         <h1>Solicitações de participação</h1>
         <p className="admin-lead">Analise os pedidos recebidos. O convite só é enviado após sua aprovação.</p>
+        <div className="request-actions" style={{marginBottom: "22px", flexWrap:"wrap"}}>
+          <Link className="submit-button" href="/admin/missionarios" style={{display:"inline-block",width:"auto",textDecoration:"none"}}>Gestão de missionários</Link>
+          <Link className="text-button" href="/admin/acompanhamento">Central de Acompanhamento</Link>
+          <Link className="text-button" href="/admin/relatorios">Acessar relatórios trimestrais</Link>
+        </div>
         {notice && <div role="status" className="notice success">{notice}</div>}
         {error && <div role="alert" className="notice error">{error}</div>}
         {loading ? <p>Carregando solicitações...</p> : error ? null : requests.length === 0 ? (
